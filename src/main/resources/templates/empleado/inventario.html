@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('inventario')}"></head>
+
+
+
+<body class="bg-light">
+
+<div class="container-fluid">
+    <div class="row flex-nowrap">
+
+        <!-- SIDEBAR -->
+        <div th:replace="~{fragments/sidebar-empleado :: sidebar('inventario')}"></div>
+
+        <!-- CONTENIDO -->
+        <main class="col p-4" style="min-width:0;">
+
+            <!-- ENCABEZADO -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Inventario</h4>
+                    <span class="text-muted small">
+                    <i class="bi bi-boxes me-1"></i>
+                    Consulta de stock y registro de movimientos
+                </span>
+                </div>
+            </div>
+
+            <!-- ALERTA ÉXITO -->
+            <div th:if="${mensajeExito}"
+                 class="alert alert-success d-flex align-items-center gap-2 py-2 small mb-3">
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${mensajeExito}"></span>
+            </div>
+
+            <!-- ALERTA ERROR STOCK -->
+            <div th:if="${errorStock}"
+                 class="alert alert-danger d-flex align-items-center gap-2 py-2 small mb-3">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span th:text="${errorStock}"></span>
+            </div>
+
+            <!-- REFERENCIA BADGES -->
+            <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+                <span class="text-muted small fw-semibold">Referencias de stock:</span>
+                <span class="badge bg-danger">
+                <i class="bi bi-x-circle me-1"></i>Sin stock (0)
+            </span>
+                <span class="badge bg-warning text-dark">
+                <i class="bi bi-exclamation-triangle me-1"></i>Stock bajo (1–5)
+            </span>
+                <span class="badge bg-success">
+                <i class="bi bi-check-circle me-1"></i>Stock normal (&gt;5)
+            </span>
+            </div>
+
+            <!-- ══════════════════════════════════════
+                 TABLA INVENTARIO
+            ══════════════════════════════════════ -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-dark text-white py-3">
+                <span class="fw-semibold">
+                    <i class="bi bi-boxes me-2"></i>Catálogo de Libros
+                </span>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-center mb-0 small">
+
+                            <thead class="table-secondary text-uppercase"
+                                   style="font-size:0.72rem; letter-spacing:0.05em;">
+                            <tr>
+                                <th class="text-start ps-3">Título / Autor</th>
+                                <th>Categoría</th>
+                                <th>Proveedor</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="lib : ${listaLibros}">
+
+                                <!-- Título + Autor -->
+                                <td class="text-start ps-3">
+                                    <div class="fw-semibold" th:text="${lib.titulo}"></div>
+                                    <div class="text-muted" style="font-size:0.75rem;"
+                                         th:text="${lib.autor}"></div>
+                                </td>
+
+                                <!-- Categoría -->
+                                <td>
+                                <span class="badge bg-primary"
+                                      th:text="${lib.categoria.nombre}"></span>
+                                </td>
+
+                                <!-- Proveedor -->
+                                <td>
+                                      <span th:if="${lib.proveedor.activo}"
+                                            class="badge bg-primary"
+                                            th:text="${lib.proveedor.nombre}"></span>
+                                    <span th:if="${!lib.proveedor.activo}"
+                                          class="badge bg-danger"
+                                          th:text="${lib.proveedor.nombre + ' (inactivo)'}"></span>
+                                </td>
+
+                                <!-- Precio -->
+                                <td class="fw-semibold"
+                                    th:text="'S/ ' + ${#numbers.formatDecimal(lib.precio, 1, 2)}">
+                                </td>
+
+                                <!-- Stock con badge según nivel -->
+                                <td>
+                                <span th:if="${lib.stock <= 0}"
+                                      class="badge bg-danger">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    <span th:text="${lib.stock}"></span>
+                                </span>
+                                    <span th:if="${lib.stock > 0 and lib.stock <= 5}"
+                                          class="badge bg-warning text-dark">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    <span th:text="${lib.stock}"></span>
+                                </span>
+                                    <span th:if="${lib.stock > 5}"
+                                          class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    <span th:text="${lib.stock}"></span>
+                                </span>
+                                </td>
+
+                                <!-- Acciones: entrada y salida -->
+                                <td>
+                                    <div class="d-flex justify-content-center gap-1">
+
+                                        <button class="btn btn-success btn-sm"
+                                                th:title="${lib.categoria.id == 5} ? 'Entrada denegada: Fondo de Almacén' : (${lib.proveedor.activo} ? 'Registrar entrada' : 'Entrada bloqueada: Proveedor inactivo')"
+                                                th:disabled="${!lib.proveedor.activo or lib.categoria.id == 5}"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEntrada"
+                                                th:data-id="${lib.id}"
+                                                th:data-titulo="${lib.titulo}"
+                                                th:data-stock="${lib.stock}">
+                                            <i class="bi bi-arrow-down-circle me-1"></i>Entrada
+                                        </button>
+
+                                        <button class="btn btn-danger btn-sm"
+                                                th:title="${lib.stock <= 0} ? 'Sin unidades disponibles para salida' : 'Registrar salida'"
+                                                th:disabled="${lib.stock <= 0}"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalSalida"
+                                                th:data-id="${lib.id}"
+                                                th:data-titulo="${lib.titulo}"
+                                                th:data-stock="${lib.stock}">
+                                            <i class="bi bi-arrow-up-circle me-1"></i>Salida
+                                        </button>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(listaLibros)}">
+                                <td colspan="6" class="text-muted py-5">
+                                    <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                                    No hay libros disponibles en el inventario.
+                                </td>
+                            </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MODAL ENTRADA
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalEntrada" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <div class="modal-header bg-success text-white py-3 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-arrow-down-circle me-2"></i>Registrar Entrada
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form th:action="@{/empleado/inventario/entrada}"
+                      method="post"
+                      id="formEntrada">
+
+                    <input type="hidden" name="libroId" id="entradaLibroId">
+
+                    <!-- Info del libro seleccionado -->
+                    <div class="p-3 bg-light rounded-3 mb-4">
+                        <div class="text-muted small mb-1">Libro seleccionado</div>
+                        <div class="fw-bold" id="entradaTitulo">—</div>
+                        <div class="text-muted small mt-1">
+                            Stock actual:
+                            <span class="fw-semibold text-dark" id="entradaStockActual">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Cantidad -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Cantidad a ingresar</label>
+                        <input type="number"
+                               name="cantidad"
+                               id="entradaCantidad"
+                               class="form-control"
+                               min="1"
+                               placeholder="Ej: 10"
+                               required>
+                        <div class="form-text text-muted small">
+                            El stock se incrementará en la cantidad indicada.
+                        </div>
+                    </div>
+
+                    <!-- Observación -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">
+                            Observación <span class="text-muted">(opcional)</span>
+                        </label>
+                        <textarea name="observacion"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Recepcion de nuevo lote de almacen etc . "></textarea>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4"
+                        data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="formEntrada"
+                        class="btn btn-success px-5 fw-semibold">
+                    <i class="bi bi-save me-2"></i>Confirmar Entrada
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MODAL SALIDA
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalSalida" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <div class="modal-header bg-danger text-white py-3 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-arrow-up-circle me-2"></i>Registrar Salida
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form th:action="@{/empleado/inventario/salida}"
+                      method="post"
+                      id="formSalida">
+
+
+                    <input type="hidden" name="libroId" id="salidaLibroId">
+                    <input type="hidden" id="salidaStockDisponible">
+
+                    <!-- Info del libro seleccionado -->
+                    <div class="p-3 bg-light rounded-3 mb-4">
+                        <div class="text-muted small mb-1">Libro seleccionado</div>
+                        <div class="fw-bold" id="salidaTitulo">—</div>
+                        <div class="text-muted small mt-1">
+                            Stock disponible:
+                            <span class="fw-semibold text-dark" id="salidaStockActual">—</span>
+                        </div>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Cantidad a retirar</label>
+                        <input type="number"
+                               name="cantidad"
+                               id="salidaCantidad"
+                               class="form-control"
+                               min="1"
+                               placeholder="Ej: 2"
+                               required>
+                        <!-- Mensaje validación stock -->
+                        <div id="mensajeStock" class="form-text mt-1" style="font-size:0.75rem;"></div>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">
+                            Observación <span class="text-muted">(opcional)</span>
+                        </label>
+                        <textarea name="observacion"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Posibles libros dañados , portadas rotas o perdidas fisicas  por inventario etc."></textarea>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4"
+                        data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="formSalida"
+                        id="btnConfirmarSalida"
+                        class="btn btn-danger px-5 fw-semibold">
+                    <i class="bi bi-save me-2"></i>Confirmar Salida
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // ── Modal ENTRADA: cargar datos  ──
+        var modalEntrada = document.getElementById('modalEntrada');
+        if (modalEntrada) {
+            modalEntrada.addEventListener('show.bs.modal', function (event) {
+                var btn = event.relatedTarget;
+                document.getElementById('entradaLibroId').value = btn.getAttribute('data-id');
+                document.getElementById('entradaTitulo').textContent = btn.getAttribute('data-titulo');
+                document.getElementById('entradaStockActual').textContent = btn.getAttribute('data-stock');
+                document.getElementById('entradaCantidad').value = '';
+            });
+        }
+
+        // ── Modal SALIDA: cargar datos ──
+        var modalSalida = document.getElementById('modalSalida');
+        if (modalSalida) {
+            modalSalida.addEventListener('show.bs.modal', function (event) {
+                var btn = event.relatedTarget;
+                var stock = parseInt(btn.getAttribute('data-stock'));
+
+                // pintar el formulario
+                document.getElementById('salidaLibroId').value = btn.getAttribute('data-id');
+                document.getElementById('salidaTitulo').textContent = btn.getAttribute('data-titulo');
+                document.getElementById('salidaStockActual').textContent = stock;
+
+                // Pvalidar stock , usados en la parte de abajo
+                document.getElementById('salidaStockDisponible').value = stock;
+                document.getElementById('salidaCantidad').value = '';
+                document.getElementById('salidaCantidad').max = stock;
+
+                // Limpiar mensaje previo
+                var msg = document.getElementById('mensajeStock');
+                msg.textContent = '';
+                document.getElementById('btnConfirmarSalida').disabled = false;
+            });
+        }
+
+
+
+
+        //... Validación en tiempo real ...
+
+        var salidaCantidad = document.getElementById('salidaCantidad'); //imput salida
+
+        // Al escribir, validar lo siguiente :
+        if (salidaCantidad) {
+            salidaCantidad.addEventListener('input', function () {
+
+
+                var cantidad = parseInt(this.value) || 0;
+                var libroId = parseInt(document.getElementById('salidaLibroId').value) || 0;
+                var msg = document.getElementById('mensajeStock');
+                var btnConfirm = document.getElementById('btnConfirmarSalida');
+
+                if (cantidad <= 0) {
+                    msg.textContent = '';
+                    btnConfirm.disabled = true;
+                    return;
+                }
+
+                // REST Controller para verificar el stock REAL de la Base de Datos
+
+                fetch('/api/inventario/stock-real/' + libroId)
+                    .then(response => response.json())                     // Convierte a obj.JavaScript
+                    .then(data => {
+                        if (data.success) {
+                            var stockReal = data.stockReal;
+
+                            if (cantidad > stockReal) {
+                                msg.textContent = '✗ Sin stock suficiente en tiempo real. Disponible: ' + stockReal + ' unidades.';
+                                msg.className = 'form-text text-danger mt-1';
+                                btnConfirm.disabled = true;
+                            } else {
+                                // ✓ satisfactorio
+                                var restante = stockReal - cantidad;
+                                msg.textContent = '✓ Stock resultante: ' + restante + ' unidades (Verificado en BD).';
+                                msg.className = 'form-text text-success mt-1';
+                                btnConfirm.disabled = false;
+                            }
+                        }
+                    })
+
+                    .catch(error => {
+
+                        console.error("Error al verificar stock en el servidor:", error);
+
+                        //  Usamos el stock estático que teníamos
+
+                        var stockEstatico = parseInt(document.getElementById('salidaStockDisponible').value) || 0;
+                        if (cantidad > stockEstatico) {
+                            msg.textContent = '✗ Sin stock suficiente. Disponible: ' + stockEstatico + ' unidades.';
+                            msg.className = 'form-text text-danger mt-1';
+                            btnConfirm.disabled = true;
+                        } else {
+                            msg.textContent = '✓ Stock resultante: ' + (stockEstatico - cantidad) + ' unidades.';
+                            msg.className = 'form-text text-success mt-1';
+                            btnConfirm.disabled = false;
+                        }
+                    });
+            });
+        }
+    });
+
+
+</script>
+
+</body>
+</html>

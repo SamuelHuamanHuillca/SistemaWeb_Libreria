@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Iniciar Sesión')}"></head>
+
+
+<body class="bg-light">
+
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+
+    <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+
+        <!-- TARJETA PRINCIPAL -->
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+            <!-- CABECERA -->
+            <div class="card-header bg-dark text-white text-center py-4 border-0">
+
+                <div class="mb-2">
+                    <i class="bi bi-book-half" style="font-size: 2.2rem;"></i>
+                </div>
+
+                <h4 class="fw-bold mb-0">Librería Sistema</h4>
+                <p class="text-secondary small mb-0 mt-1">Panel de Gestión</p>
+
+            </div>
+
+            <!-- CUERPO -->
+            <div class="card-body p-4">
+
+                <h6 class="fw-semibold text-center mb-4 text-muted">
+                    Ingrese sus credenciales
+                </h6>
+
+                <!-- ALERTA: credenciales incorrectas -->
+                <div th:if="${errorLogin}"
+                     class="alert alert-danger d-flex align-items-center gap-2 py-2 small mb-3"
+                     role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>Usuario o contraseña incorrectos.</span>
+                </div>
+
+                <!-- ALERTA: cuenta inactiva -->
+                <div th:if="${cuentaInactiva}"
+                     class="alert alert-warning d-flex align-items-center gap-2 py-2 small mb-3"
+                     role="alert">
+                    <i class="bi bi-slash-circle-fill"></i>
+                    <span>Tu cuenta está inactiva. Contacta al administrador.</span>
+                </div>
+
+                <!-- FORMULARIO -->
+                <form th:action="@{/login}" method="post">
+
+                    <!-- USERNAME -->
+                    <div class="form-floating mb-3">
+                        <input type="text"
+                               name="username"
+                               id="username"
+                               class="form-control rounded-3"
+                               placeholder="Usuario"
+                               autocomplete="username"
+                               required>
+                        <label for="username">
+                            <i class="bi bi-person me-1"></i>Usuario
+                        </label>
+                    </div>
+
+                    <!-- PASSWORD -->
+                    <div class="form-floating mb-4 position-relative">
+                        <input type="password"
+                               name="password"
+                               id="password"
+                               class="form-control rounded-3"
+                               placeholder="Contraseña"
+                               autocomplete="current-password"
+                               required>
+                        <label for="password">
+                            <i class="bi bi-lock me-1"></i>Contraseña
+                        </label>
+
+                        <!-- Ojito ver/ocultar -->
+                        <button type="button"
+                                id="btnVerPassword"
+                                class="btn btn-sm btn-outline-secondary position-absolute top-50 end-0 translate-middle-y me-2 border-0"
+                                tabindex="-1"
+                                title="Ver contraseña">
+                            <i class="bi bi-eye" id="iconoPassword"></i>
+                        </button>
+                    </div>
+
+                    <!-- BOTÓN INGRESAR -->
+                    <div class="d-grid">
+                        <button type="submit"
+                                class="btn btn-dark btn-lg fw-semibold rounded-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>
+                            Ingresar
+                        </button>
+                    </div>
+
+                    <!-- BOTÓN VOLVER -->
+                    <div class="d-grid mt-3">
+                        <a th:href="@{/volver}"
+                           class="btn btn-outline-secondary rounded-3">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Volver al inicio
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- PIE -->
+            <div class="card-footer bg-light text-center py-3 border-0">
+                <span class="text-muted" style="font-size: 0.75rem;">
+                    <i class="bi bi-shield-lock me-1"></i>
+                    Acceso restringido al personal autorizado
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Script: ojito ver/ocultar contraseña -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var btn     = document.getElementById('btnVerPassword');
+        var input   = document.getElementById('password');
+        var icono   = document.getElementById('iconoPassword');
+        var visible = false;
+
+        btn.addEventListener('click', function () {
+            visible = !visible;
+            input.type       = visible ? 'text'         : 'password';
+            icono.className  = visible ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    });
+</script>
+
+</body>
+</html>

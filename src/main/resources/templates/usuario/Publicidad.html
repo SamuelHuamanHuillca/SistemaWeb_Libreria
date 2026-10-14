@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promociones - LibreríaMike</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- NAVBAR barra  -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3">
+    <div class="container-fluid px-4">
+        <!-- Ruta al inicio -->
+        <a class="navbar-brand fw-bold" th:href="@{/inicio}"> LibreríaMike</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <!-- MENÚ -->
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link active fw-bold" th:href="@{/inicio}">Inicio</a>
+                </li>
+                <!-- CATEGORÍAS -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="categoriasMenu" data-bs-toggle="dropdown">
+                        Categorías
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/usuario/accion}">Accion</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/romantico}">Romance</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/terror}">Terror</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/fantasia}">Fantasia</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold" th:href="@{/usuario/publicidad}">Promociones</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold" th:href="@{/usuario/contacto}">Contacto</a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-3">
+                <!-- USUARIO / LOGIN ADMIN -->
+                <a th:href="@{/login}" class="text-white fs-5">
+                    <i class="bi bi-person-circle"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- principal -->
+<div class="container mt-4">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1 class="display-4">La mejor librería a tu alcance</h1>
+            <p class="lead">Estudia, lee y aprende cosas nuevas constantemente.</p>
+            <!-- Botón corregido para volver al inicio/catálogo -->
+            <a th:href="@{/inicio}" class="btn btn-success">Ver productos</a>
+        </div>
+        <div class="col-md-6 text-center">
+            <!-- Imagen externa: No necesita th:src a menos que quieras procesarla, src normal funciona -->
+            <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794" class="img-fluid rounded shadow"
+                 alt="Librería">
+        </div>
+    </div>
+</div>
+
+<!--  publicidad -->
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Promociones y Destacados</h2>
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f" class="card-img-top" alt="Libros">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Libros de Historia</h5>
+                    <p class="card-text">Encuentra libros para tus estudios con descuentos especiales.</p>
+                    <a th:href="@{/inicio}" class="btn btn-success">Explorar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba" class="card-img-top" alt="Aventuras">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Libros de aventuras</h5>
+                    <p class="card-text">Los mejores libros de aventuras y fantasías para el entretenimiento</p>
+                    <a th:href="@{/inicio}" class="btn btn-success">Explorar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d" class="card-img-top" alt="Novelas">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Novelas y Lectura</h5>
+                    <p class="card-text">Disfruta de los mejores libros historias de amor y romance </p>
+                    <a th:href="@{/usuario/romantico}" class="btn btn-success">Explorar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-dark text-white text-center py-3">
+    © 2026 Librería - Todos los derechos reservados
+</footer>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
+
+</body>
+</html>

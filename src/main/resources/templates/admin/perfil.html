@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('perfil')}"></head>
+
+
+<body class="bg-light">
+
+<div class="container-fluid">
+    <div class="row flex-nowrap">
+
+        <!-- SIDEBAR -->
+        <div th:replace="~{fragments/sidebar-admin :: sidebar('perfil')}"></div>
+
+        <!-- CONTENIDO -->
+        <main class="col p-4" style="min-width:0;">
+
+            <!-- ENCABEZADO -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Mi Perfil</h4>
+                    <span class="text-muted small">
+                    <i class="bi bi-person-circle me-1"></i>
+                    Datos personales y seguridad de la cuenta
+                </span>
+                </div>
+            </div>
+
+            <!-- ALERTA ÉXITO -->
+            <div th:if="${mensajeExito}"
+                 class="alert alert-success d-flex align-items-center gap-2 py-2 small mb-4">
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${mensajeExito}"></span>
+            </div>
+
+            <!-- ALERTA ERROR CONTRASEÑA -->
+            <div th:if="${errorPassword}"
+                 class="alert alert-danger d-flex align-items-center gap-2 py-2 small mb-4">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>La contraseña actual ingresada es incorrecta. Inténtalo de nuevo.</span>
+            </div>
+
+            <div class="row g-4">
+
+                <!-- ── COLUMNA IZQUIERDA: Tarjeta de perfil ── -->
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 text-center">
+                        <div class="card-body p-4">
+
+                            <!-- Avatar -->
+                            <div class="rounded-circle bg-dark d-inline-flex
+                                    align-items-center justify-content-center mb-3"
+                                 style="width:80px; height:80px;">
+                                <i class="bi bi-person-fill text-white"
+                                   style="font-size:2.2rem;"></i>
+                            </div>
+
+                            <!-- Nombre y rol -->
+                            <h5 class="fw-bold mb-0"
+                                th:text="${administrador.nombre + ' ' + administrador.apellido}">
+                            </h5>
+                            <span class="badge bg-success mt-2 mb-3">ADMINISTRADOR</span>
+
+                            <hr class="my-3">
+
+                            <!-- Datos de solo lectura -->
+                            <ul class="list-unstyled text-start small">
+
+                                <li class="mb-3 d-flex align-items-start gap-2">
+                                    <i class="bi bi-card-text text-muted mt-1"></i>
+                                    <div>
+                                        <div class="text-muted" style="font-size:0.7rem;">DNI</div>
+                                        <div class="fw-semibold"
+                                             th:text="${administrador.dni}">—</div>
+                                    </div>
+                                </li>
+
+                                <li class="mb-3 d-flex align-items-start gap-2">
+                                    <i class="bi bi-envelope text-muted mt-1"></i>
+                                    <div>
+                                        <div class="text-muted" style="font-size:0.7rem;">Correo</div>
+                                        <div class="fw-semibold"
+                                             th:text="${administrador.correo}">—</div>
+                                    </div>
+                                </li>
+
+                                <li class="mb-3 d-flex align-items-start gap-2">
+                                    <i class="bi bi-telephone text-muted mt-1"></i>
+                                    <div>
+                                        <div class="text-muted" style="font-size:0.7rem;">Teléfono</div>
+                                        <div class="fw-semibold"
+                                             th:text="${administrador.telefono} ?: '—'">—</div>
+                                    </div>
+                                </li>
+
+                                <li class="d-flex align-items-start gap-2">
+                                    <i class="bi bi-lock text-muted mt-1"></i>
+                                    <div>
+                                        <div class="text-muted" style="font-size:0.7rem;">Contraseña</div>
+                                        <div class="fw-semibold">••••••••</div>
+                                    </div>
+                                </li>
+
+                            </ul>
+
+                            <hr class="my-3">
+
+                            <!-- Botones de acción -->
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-warning btn-sm fw-semibold"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalEditarPerfil">
+                                    <i class="bi bi-pencil me-2"></i>Editar Datos
+                                </button>
+                                <button class="btn btn-outline-dark btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalContrasena">
+                                    <i class="bi bi-key me-2"></i>Cambiar Contraseña
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── COLUMNA DERECHA: Información y reglas ── -->
+                <div class="col-md-8">
+
+                    <!-- Información de la cuenta -->
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-header bg-white border-bottom fw-semibold py-3">
+                            <i class="bi bi-info-circle me-2 text-dark"></i>
+                            Información de la Cuenta
+                        </div>
+                        <div class="card-body p-4">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-light rounded-3">
+                                        <div class="text-muted small mb-1">Nombre completo</div>
+                                        <div class="fw-semibold"
+                                             th:text="${administrador.nombre + ' ' + administrador.apellido}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-light rounded-3">
+                                        <div class="text-muted small mb-1">DNI</div>
+                                        <div class="fw-semibold"
+                                             th:text="${administrador.dni}">—</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-light rounded-3">
+                                        <div class="text-muted small mb-1">Correo electrónico</div>
+                                        <div class="fw-semibold"
+                                             th:text="${administrador.correo}">—</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-light rounded-3">
+                                        <div class="text-muted small mb-1">Teléfono</div>
+                                        <div class="fw-semibold"
+                                             th:text="${administrador.telefono} ?: '—'">—</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-light rounded-3">
+                                        <div class="text-muted small mb-1">Rol en el sistema</div>
+                                        <span class="badge bg-success">ADMINISTRADOR</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-light rounded-3">
+                                        <div class="text-muted small mb-1">Estado</div>
+                                        <span class="badge bg-primary">
+                                        <i class="bi bi-circle-fill me-1"
+                                           style="font-size:0.5rem;"></i>ACTIVO
+                                    </span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aviso de restricciones -->
+                    <div class="card border-0 shadow-sm rounded-4 border-start border-4 border-warning">
+                        <div class="card-body p-4">
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-shield-exclamation text-warning me-2"></i>
+                                Restricciones de la cuenta
+                            </h6>
+                            <ul class="list-unstyled small text-muted mb-0">
+                                <li class="mb-2 d-flex align-items-center gap-2">
+                                    <i class="bi bi-x-circle text-danger"></i>
+                                    El administrador no puede crear otras cuentas de administrador.
+                                </li>
+                                <li class="mb-2 d-flex align-items-center gap-2">
+                                    <i class="bi bi-x-circle text-danger"></i>
+                                    El DNI no puede modificarse desde el perfil.
+                                </li>
+                                <li class="mb-2 d-flex align-items-center gap-2">
+                                    <i class="bi bi-x-circle text-danger"></i>
+                                    El rol del administrador no puede cambiarse.
+                                </li>
+                                <li class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-check-circle text-success"></i>
+                                    Puede modificar: nombre, apellido, correo, teléfono y contraseña.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MODAL EDITAR PERFIL
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalEditarPerfil" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <div class="modal-header bg-warning py-3 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-pencil me-2"></i>Editar Datos Personales
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form th:action="@{/admin/perfil/guardar}"
+                      th:object="${administrador}"
+                      method="post"
+                      id="formPerfil">
+
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Nombre</label>
+                            <input type="text" th:field="*{nombre}"
+                                   class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Apellido</label>
+                            <input type="text" th:field="*{apellido}"
+                                   class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Correo electrónico</label>
+                            <input type="email" th:field="*{correo}"
+                                   class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Teléfono</label>
+                            <input type="text" th:field="*{telefono}"
+                                   class="form-control"
+                                   placeholder="987654321"
+                                   maxlength="9" pattern="[0-9]{9}" title="Debe tener exactamente 9 numeros"
+                            >
+                        </div>
+                        <!-- DNI solo lectura -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">DNI</label>
+                            <input type="text"
+                                   class="form-control bg-light text-muted"
+                                   th:value="${administrador.dni}"
+                                   readonly>
+                            <div class="form-text text-muted" style="font-size:0.7rem;">
+                                El DNI no puede modificarse.
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4"
+                        data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="formPerfil"
+                        class="btn btn-warning px-5 fw-semibold">
+                    <i class="bi bi-save me-2"></i>Guardar Cambios
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MODAL CAMBIAR CONTRASEÑA
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalContrasena" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <div class="modal-header bg-dark text-white py-3 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-key me-2"></i>Cambiar Contraseña
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form th:action="@{/admin/perfil/cambiarPassword}"
+                      method="post"
+                      id="formPassword">
+
+                    <input type="hidden" name="id" th:value="${administrador.id}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Contraseña Actual</label>
+                        <div class="input-group">
+                            <input type="password"
+                                   name="passwordActual"
+                                   id="passActual"
+                                   class="form-control"
+                                   placeholder="Ingrese contraseña actual"
+                                   required>
+                            <button type="button" class="btn btn-outline-secondary"
+                                    onclick="togglePass('passActual', 'iconActual')">
+                                <i class="bi bi-eye" id="iconActual"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Nueva Contraseña</label>
+                        <div class="input-group">
+                            <input type="password"
+                                   name="nuevaPassword"
+                                   id="passNueva"
+                                   class="form-control"
+                                   placeholder="Mínimo 8 y 16 caracteres "
+                                   pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                                   title="Incluir una mayúscula, una minúscula, un número y un carácter especial."
+                                   required>
+                            <button type="button" class="btn btn-outline-secondary"
+                                    onclick="togglePass('passNueva', 'iconNueva')">
+                                <i class="bi bi-eye" id="iconNueva"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Confirmar Nueva Contraseña</label>
+                        <div class="input-group">
+                            <input type="password"
+                                   name="confirmarPassword"
+                                   id="passConfirmar"
+                                   class="form-control"
+                                   placeholder="Repita la nueva contraseña"
+                                   required>
+                            <button type="button" class="btn btn-outline-secondary"
+                                    onclick="togglePass('passConfirmar', 'iconConfirmar')">
+                                <i class="bi bi-eye" id="iconConfirmar"></i>
+                            </button>
+                        </div>
+                        <!-- Validación visual confirmar -->
+                        <div id="mensajeConfirmar" class="form-text" style="font-size:0.72rem;"></div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4"
+                        data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="formPassword"
+                        id="btnGuardarPassword"
+                        class="btn btn-dark px-5 fw-semibold">
+                    <i class="bi bi-lock me-2"></i>Actualizar Contraseña
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- SCRIPTS -->
+
+<script th:inline="javascript">
+
+    // Función para mostrar u ocultar la contraseña
+    function togglePass(inputId, iconId) {
+
+        // Obtener el campo de contraseña y el ícono del ojo
+        var input = document.getElementById(inputId);
+        var icon  = document.getElementById(iconId);
+
+        // Si la contraseña está oculta , osea el type del imput es de tipo password
+        if (input.type === 'password') {
+
+            input.type = 'text';  // Mostrar la contraseña
+            icon.className = 'bi bi-eye-slash'; // Cambiar el ícono al ojo tachado
+
+        } else {
+
+            input.type = 'password';  // Volver a ocultar la contraseña
+            icon.className = 'bi bi-eye'; // Restaurar el ícono del ojo
+        }
+    }
+
+
+    // Validación: nueva contraseña == confirmar (tiempo real)
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var passNueva     = document.getElementById('passNueva');
+        var passConfirmar = document.getElementById('passConfirmar');
+        var mensaje       = document.getElementById('mensajeConfirmar');
+        var btnGuardar    = document.getElementById('btnGuardarPassword');
+
+        // Función que verifica si ambas contraseñas son iguales
+        function validarConfirmar() {
+
+            // Si el usuario todavía no escribe la confirmación , no se muestra ningún mensaje y el botón permanece habilitado.
+            if (passConfirmar.value === '') {
+                mensaje.textContent = '';
+                btnGuardar.disabled = false;
+                return;
+            }
+
+            // Compara el valor de ambos inputs
+            if (passNueva.value === passConfirmar.value) {
+                mensaje.textContent  = '✓ Las contraseñas coinciden.';
+                mensaje.className    = 'form-text text-success'; // Color verde
+                btnGuardar.disabled  = false;  //Habilita el boton guardar
+
+            } else {
+                mensaje.textContent  = '✗ Las contraseñas no coinciden.';
+                mensaje.className    = 'form-text text-danger';  //Color rojito
+                btnGuardar.disabled  = true;
+            }
+        }
+
+
+        // Cada vez que el usuario "escriba" en el determinado campo (tiempo real)
+        // ejecuta la validación.
+        if (passNueva) passNueva.addEventListener('input', validarConfirmar);
+        if (passConfirmar) passConfirmar.addEventListener('input', validarConfirmar);
+
+        // Si el backend detectó un error al cambiar la contraseña,
+        // esta variable será true.
+        var errorPassword = /*[[${errorPassword}]]*/ false;
+
+        // Si existe un error, vuelve a abrir automáticamente el modal
+        // para que el usuario vea el mensaje sin tener que abrirlo otra vez.
+        if (errorPassword) {
+            var modal = new bootstrap.Modal(document.getElementById('modalContrasena'));
+            modal.show();
+        }
+    });
+
+</script>
+
+</body>
+</html>

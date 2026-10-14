@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('mis-movimientos')}"></head>
+
+
+<body class="bg-light">
+
+<div class="container-fluid">
+    <div class="row flex-nowrap">
+
+        <!-- SIDEBAR -->
+        <div th:replace="~{fragments/sidebar-empleado :: sidebar('mis-movimientos')}"></div>
+
+        <!-- CONTENIDO -->
+        <main class="col p-4" style="min-width:0;">
+
+            <!-- ENCABEZADO -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Mis Movimientos</h4>
+                    <span class="text-muted small">
+                    <i class="bi bi-clock-history me-1"></i>
+                    Historial de entradas y salidas registradas por ti
+                </span>
+                </div>
+            </div>
+
+            <!-- ── TARJETAS RESUMEN ── -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-6 col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-center gap-3 py-3">
+                            <div class="rounded-3 bg-dark bg-opacity-10 p-3">
+                                <i class="bi bi-arrow-left-right text-dark fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-4 lh-1"
+                                     th:text="${totalMovimientos}">0</div>
+                                <div class="text-muted small">Total registrados</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-center gap-3 py-3">
+                            <div class="rounded-3 bg-success bg-opacity-10 p-3">
+                                <i class="bi bi-arrow-down-circle text-success fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-4 lh-1"
+                                     th:text="${totalEntradas}">0</div>
+                                <div class="text-muted small">Entradas realizadas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-center gap-3 py-3">
+                            <div class="rounded-3 bg-danger bg-opacity-10 p-3">
+                                <i class="bi bi-arrow-up-circle text-danger fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-4 lh-1"
+                                     th:text="${totalSalidas}">0</div>
+                                <div class="text-muted small">Salidas realizadas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── TABLA MOVIMIENTOS ── -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <span class="fw-semibold">
+                    <i class="bi bi-list-ul me-2"></i>Historial Personal
+                </span>
+                    <span class="badge bg-secondary">
+                    <span th:text="${#lists.size(misMovimientos)}">0</span> registros
+                </span>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-center mb-0 small">
+
+                            <thead class="table-secondary text-uppercase"
+                                   style="font-size:0.72rem; letter-spacing:0.05em;">
+                            <tr>
+                                <th class="ps-3">#</th>
+                                <th class="text-start">Libro</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Observación</th>
+                                <th class="pe-3">Fecha</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="mov, stat : ${misMovimientos}">
+
+                                <td class="ps-3 text-muted"
+                                    th:text="${stat.count}"></td>
+
+                                <!-- Libro -->
+                                <td class="text-start">
+                                    <div class="fw-semibold"
+                                         th:text="${mov.libro.titulo}"></div>
+                                    <div class="text-muted" style="font-size:0.72rem;"
+                                         th:text="${mov.libro.categoria.nombre}"></div>
+                                </td>
+
+                                <!-- Tipo -->
+                                <td>
+                                <span th:if="${mov.tipo == 'ENTRADA'}"
+                                      class="badge bg-success">
+                                    <i class="bi bi-arrow-down-circle me-1"></i>ENTRADA
+                                </span>
+                                    <span th:if="${mov.tipo == 'SALIDA'}"
+                                          class="badge bg-danger">
+                                    <i class="bi bi-arrow-up-circle me-1"></i>SALIDA
+                                </span>
+                                </td>
+
+                                <!-- Cantidad -->
+                                <td class="fw-bold"
+                                    th:text="${mov.cantidad}"></td>
+
+                                <!-- Observación -->
+                                <td class="text-muted fst-italic"
+                                    th:text="${mov.observacion} ?: '—'"></td>
+
+                                <!-- Fecha -->
+                                <td class="pe-3 text-muted"
+                                    th:text="${#temporals.format(mov.fecha, 'dd/MM/yyyy HH:mm')}">
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(misMovimientos)}">
+                                <td colspan="6" class="text-muted py-5">
+                                    <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                                    Aún no has registrado ningún movimiento.
+                                </td>
+                            </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PIE: aviso inmutabilidad -->
+                <div class="card-footer bg-light border-top py-2">
+                <span class="text-muted d-flex align-items-center gap-2"
+                      style="font-size:0.75rem;">
+                    <i class="bi bi-lock-fill text-secondary"></i>
+                    Los movimientos son registros históricos y no pueden modificarse.
+                </span>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('proveedores')}"></head>
+
+
+<body class="bg-light">
+
+<div class="container-fluid">
+    <div class="row flex-nowrap">
+
+        <!-- SIDEBAR -->
+        <div th:replace="~{fragments/sidebar-admin :: sidebar('proveedores')}"></div>
+
+        <!-- CONTENIDO -->
+        <main class="col p-4" style="min-width:0;">
+
+            <!-- ENCABEZADO -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Gestión de Proveedores</h4>
+                    <span class="text-muted small">
+                    <i class="bi bi-truck me-1"></i>
+                    Empresas y editoriales que abastecen la librería
+                </span>
+                </div>
+                <button class="btn btn-dark"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalProveedor">
+                    <i class="bi bi-plus-circle me-2"></i>Nuevo Proveedor
+                </button>
+            </div>
+
+            <!-- ALERTA ÉXITO -->
+            <div th:if="${mensajeExito}"
+                 class="alert alert-success d-flex align-items-center gap-2 py-2 small mb-3">
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${mensajeExito}"></span>
+            </div>
+
+            <!-- AVISO -->
+            <div class="alert alert-info d-flex align-items-center gap-2 py-2 small mb-4">
+                <i class="bi bi-info-circle-fill"></i>
+                <span>
+                Solo los proveedores <strong>activos</strong> estarán disponibles
+                para una nueva insertacion o edicion  de libros.
+            </span>
+            </div>
+
+            <!-- TABLA PROVEEDORES -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <span class="fw-semibold">
+                    <i class="bi bi-truck me-2"></i>Lista de Proveedores
+                </span>
+
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-center mb-0 small"
+                               id="tablaProveedores">
+
+                            <thead class="table-secondary text-uppercase"
+                                   style="font-size:0.72rem; letter-spacing:0.05em;">
+                            <tr>
+                                <th class="text-start ps-3">Nombre / RUC</th>
+                                <th>Contacto</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Dirección</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="prov : ${listaProveedores}">
+
+                                <!-- Nombre + RUC -->
+                                <td class="text-start ps-3">
+                                    <div class="fw-semibold" th:text="${prov.nombre}"></div>
+                                    <div class="text-muted" style="font-size:0.72rem;">
+                                        RUC: <span th:text="${prov.ruc} ?: '—'"></span>
+                                    </div>
+                                </td>
+
+                                <td th:text="${prov.contacto} ?: '—'"></td>
+                                <td th:text="${prov.telefono} ?: '—'"></td>
+                                <td th:text="${prov.correo} ?: '—'"></td>
+
+                                <td class="text-muted"
+                                    th:text="${prov.direccion} ?: '—'"></td>
+
+                                <!-- Estado -->
+                                <td>
+                                <span th:if="${prov.activo}" class="badge bg-primary">
+                                    <i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>
+                                    ACTIVO
+                                </span>
+                                    <span th:if="${!prov.activo}" class="badge bg-danger">
+                                    <i class="bi bi-circle me-1" style="font-size:0.5rem;"></i>
+                                    INACTIVO
+                                </span>
+                                </td>
+
+                                <!-- Acciones -->
+                                <td>
+                                    <div class="d-flex justify-content-center gap-1">
+
+                                        <!-- Editar -->
+                                        <button class="btn btn-warning btn-sm"
+                                                title="Editar proveedor"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalProveedor"
+                                                th:data-id="${prov.id}"
+                                                th:data-nombre="${prov.nombre}"
+                                                th:data-ruc="${prov.ruc}"
+                                                th:data-contacto="${prov.contacto}"
+                                                th:data-telefono="${prov.telefono}"
+                                                th:data-correo="${prov.correo}"
+                                                th:data-direccion="${prov.direccion}">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+
+                                        <!-- Toggle activo/inactivo -->
+                                        <a th:href="@{/admin/proveedores/estado/{id}(id=${prov.id})}"
+                                           th:title="${prov.activo} ? 'Inactivar' : 'Activar'"
+                                           th:class="${prov.activo}
+                                                  ? 'btn btn-outline-secondary btn-sm'
+                                                  : 'btn btn-outline-success btn-sm'">
+                                            <i th:class="${prov.activo}
+                                                      ? 'bi bi-toggle-on'
+                                                      : 'bi bi-toggle-off'"></i>
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(listaProveedores)}">
+                                <td colspan="7" class="text-muted py-4">
+                                    <i class="bi bi-inbox me-2"></i>
+                                    No hay proveedores registrados aún.
+                                </td>
+                            </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MODAL PROVEEDOR — Registrar / Editar
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalProveedor" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <div class="modal-header bg-dark text-white py-3 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-truck me-2"></i>
+                    Registrar / Editar Proveedor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form th:action="@{/admin/proveedores/guardar}"
+                      th:object="${proveedor}"
+                      method="post"
+                      id="formProveedor">
+
+                    <input type="hidden" th:field="*{id}">
+
+                    <!-- SECCIÓN: Datos de la empresa -->
+                    <p class="text-muted small text-uppercase fw-semibold border-bottom pb-1 mb-3"
+                       style="letter-spacing:0.07em;">
+                        <i class="bi bi-building me-1"></i>Datos de la Empresa
+                    </p>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold small">Nombre / Razón Social</label>
+                            <input type="text" th:field="*{nombre}"
+                                   class="form-control"
+                                   placeholder="Ej: Editorial Planeta S.A." required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">RUC</label>
+                            <input type="text" th:field="*{ruc}"
+                                   class="form-control"
+                                   maxlength="11"
+                                   pattern="[0-9]{11}"
+                                   title="El RUC debe tener exactamente 11 números." >
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Dirección</label>
+                            <input type="text" th:field="*{direccion}"
+                                   class="form-control"
+                                   placeholder="Av. ejemplo 123, Lima">
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN: Contacto -->
+                    <p class="text-muted small text-uppercase fw-semibold border-bottom pb-1 mb-3"
+                       style="letter-spacing:0.07em;">
+                        <i class="bi bi-person-lines-fill me-1"></i>Contacto
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Nombre de Contacto</label>
+                            <input type="text" th:field="*{contacto}"
+                                   class="form-control"
+                                   placeholder="Ej: Carlos Rojas">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Teléfono</label>
+                            <input type="text" th:field="*{telefono}"
+                                   class="form-control"
+                                   maxlength="11"
+                                   pattern="[0-9]{7,11}"
+                                   title="Ingrese un número de teléfono válido (entre 7 y 11 números, sin guiones ni espacios).">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Correo</label>
+                            <input type="email" th:field="*{correo}"
+                                   class="form-control"
+                                   >
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4"
+                        data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="formProveedor"
+                        class="btn btn-dark px-5 fw-semibold">
+                    <i class="bi bi-save me-2"></i>Guardar Proveedor
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+
+
+        // Modal: cargar datos al editar
+        var modal = document.getElementById('modalProveedor');
+        if (modal) {
+            modal.addEventListener('show.bs.modal', function (event) {
+                var btn = event.relatedTarget;
+                if (btn && btn.getAttribute('data-id')) {
+                    document.getElementById('id').value         = btn.getAttribute('data-id');
+                    document.getElementById('nombre').value     = btn.getAttribute('data-nombre');
+                    document.getElementById('ruc').value        = btn.getAttribute('data-ruc') || '';
+                    document.getElementById('contacto').value   = btn.getAttribute('data-contacto') || '';
+                    document.getElementById('telefono').value   = btn.getAttribute('data-telefono') || '';
+                    document.getElementById('correo').value     = btn.getAttribute('data-correo') || '';
+                    document.getElementById('direccion').value  = btn.getAttribute('data-direccion') || '';
+                } else {
+                    document.getElementById('id').value         = '';
+                    document.getElementById('nombre').value     = '';
+                    document.getElementById('ruc').value        = '';
+                    document.getElementById('contacto').value   = '';
+                    document.getElementById('telefono').value   = '';
+                    document.getElementById('correo').value     = '';
+                    document.getElementById('direccion').value  = '';
+                }
+            });
+        }
+
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('empleados')}"></head>
+
+<body class="bg-light">
+
+<div class="container-fluid">
+    <div class="row flex-nowrap">
+
+        <!-- SIDEBAR -->
+        <div th:replace="~{fragments/sidebar-admin :: sidebar('empleados')}"></div>
+
+        <!-- CONTENIDO -->
+        <main class="col p-4" style="min-width:0;">
+
+            <!-- ENCABEZADO -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Gestión de Empleados</h4>
+                    <span class="text-muted small">
+                    <i class="bi bi-people me-1"></i>
+                    Registro de personal, credenciales y horarioUnDIas
+                </span>
+                </div>
+
+                <button class="btn btn-dark"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalEmpleado">
+                    <i class="bi bi-person-plus me-2"></i>Nuevo Empleado
+                </button>
+            </div>
+
+            <!-- ALERTA ÉXITO -->
+            <div th:if="${mensajeExito}"
+                 class="alert alert-success d-flex align-items-center gap-2 py-2 small mb-3">
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${mensajeExito}"></span>
+            </div>
+
+            <!-- ══════════════════════════════════════
+                 TABLA EMPLEADOS
+            ══════════════════════════════════════ -->
+            <div class="card border-0 shadow-sm mb-5">
+
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <span class="fw-semibold">
+                    <i class="bi bi-people-fill me-2"></i>Lista de Empleados
+                </span>
+
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-center mb-0 small"
+                               id="tablaEmpleados">
+
+                            <thead class="table-secondary text-uppercase"
+                                   style="font-size:0.72rem; letter-spacing:0.05em;">
+                            <tr>
+                                <th class="text-start ps-3">Nombre</th>
+                                <th>DNI</th>
+                                <th>Correo</th>
+                                <th>Teléfono</th>
+                                <th>Username</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="emp : ${listaEmpleados}">
+
+                                <!-- Nombre -->
+                                <td class="text-start ps-3 fw-semibold"
+                                    th:attr="data-empleadofila=${emp.id}"
+                                    th:text="${emp.nombre + ' ' + emp.apellido}"></td>
+
+                                <td th:text="${emp.dni}"></td>
+                                <td th:text="${emp.correo}"></td>
+                                <td th:text="${emp.telefono}"></td>
+
+                                <!-- Username -->
+                                <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-person-badge me-1"></i>
+                                    <span th:text="${emp.username}"></span>
+                                </span>
+                                </td>
+
+                                <!-- Rol -->
+                                <td>
+                                    <span class="badge bg-secondary">EMPLEADO</span>
+                                </td>
+
+                                <!-- Estado ACTIVO / INACTIVO -->
+                                <td>
+                                <span th:if="${emp.activo}"
+                                      class="badge bg-primary">
+                                    <i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>
+                                    ACTIVO
+                                </span>
+                                    <span th:if="${!emp.activo}"
+                                          class="badge bg-danger">
+                                    <i class="bi bi-circle me-1" style="font-size:0.5rem;"></i>
+                                    INACTIVO
+                                </span>
+                                </td>
+                                
+
+                                <!-- Acciones -->
+                                <td>
+                                    <div class="d-flex justify-content-center gap-1">
+
+                                        <!-- Editar -->
+                                        <button class="btn btn-warning btn-sm"
+                                                title="Editar empleado"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEmpleado"
+                                                th:data-id="${emp.id}"
+                                                th:data-nombre="${emp.nombre}"
+                                                th:data-apellido="${emp.apellido}"
+                                                th:data-dni="${emp.dni}"
+                                                th:data-correo="${emp.correo}"
+                                                th:data-telefono="${emp.telefono}"
+                                                th:data-username="${emp.username}"
+                                                th:data-activo="${emp.activo}">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+
+                                        <!-- Toggle activo/inactivo -->
+                                        <a th:href="@{/admin/empleados/estado/{id}(id=${emp.id})}"
+                                           th:title="${emp.activo} ? 'Desactivar' : 'Activar'"
+                                           th:class="${emp.activo}
+                                                  ? 'btn btn-outline-secondary btn-sm'
+                                                  : 'btn btn-outline-success btn-sm'">
+                                            <i th:class="${emp.activo}
+                                                      ? 'bi bi-toggle-on'
+                                                      : 'bi bi-toggle-off'"></i>
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(listaEmpleados)}">
+                                <td colspan="8" class="text-muted py-4">
+                                    <i class="bi bi-inbox me-2"></i>
+                                    No hay empleados registrados aún.
+                                </td>
+                            </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════
+                 SECCIÓN HORARIOS
+            ══════════════════════════════════════ -->
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-0">Horarios Asignados</h5>
+                    <span class="text-muted small">
+                    <i class="bi bi-clock me-1"></i>
+                    Turnos por día de la semana
+                </span>
+                </div>
+
+                <button class="btn btn-outline-dark btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalHorario">
+                    <i class="bi bi-plus-circle me-1"></i>Asignar Horario
+                </button>
+
+
+            </div>
+
+            <!-- AVISO: Regla de negocio  -->
+            <div class="alert alert-info d-flex align-items-center gap-2 py-2 small mb-3">
+                <i class="bi bi-info-circle-fill"></i>
+                <span>
+               Todo empleado debe contar con una programación semanal de horarios asignada.
+            </span>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-center mb-0 small">
+
+                            <thead class="table-dark text-uppercase"
+                                   style="font-size:0.72rem; letter-spacing:0.05em;">
+
+                            <tr>
+
+                                <th class="text-start ps-3">Empleado</th>
+
+                                <th>Lunes</th>
+                                <th>Martes</th>
+                                <th>Miércoles</th>
+                                <th>Jueves</th>
+                                <th>Viernes</th>
+                                <th>Sábado</th>
+
+                                <th>Acciones</th>
+
+                            </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                            <!--Muestra el horario únicamente si el empleado actual (emp) tiene un horario registrado -->
+                            <tr th:each="emp : ${listaEmpleados}"
+                                th:if="${#lists.contains(listaHorarios.![empleado.id], emp.id)}"
+                                th:classappend="${!emp.activo} ? 'table-danger bg-opacity-10' : ''">
+
+                                <!-- EMPLEADO -->
+                                <td class="text-start ps-3 fw-semibold"
+                                    th:text="${emp.nombre + ' ' + emp.apellido}">
+                                </td>
+
+                                <!-- ===== LUNES ===== -->
+                                <td>
+
+                                    <div th:each="h : ${listaHorarios}"
+                                         data-horarioUnDIa
+                                         th:attr="data-empleado=${h.empleado.id},
+                                                    data-dia=${h.diaSemana},
+                                                     data-turno=${h.turno}"
+                                         th:if="${h.empleado.id == emp.id and h.diaSemana == 'LUNES'}">
+
+                                        <span class="badge bg-warning text-dark d-block mb-1"
+                                              th:text="${h.turno}">
+                                                                   </span>
+
+                                        <small class="text-muted">
+                                            <span th:if="${h.turno == 'MAÑANA'}">
+        08:00 - 13:00
+    </span>
+
+                                            <span th:if="${h.turno == 'TARDE'}">
+        13:00 - 18:00
+    </span>
+
+                                            <span th:if="${h.turno == 'NOCHE'}">
+        18:00 - 22:00
+    </span>
+
+                                            <!-- NUEVO -->
+                                            <span th:if="${h.turno == 'MAÑANA-TARDE'}">
+        08:00 - 18:00
+    </span>
+                                        </small>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- ===== MARTES ===== -->
+                                <td>
+
+                                    <div th:each="h : ${listaHorarios}"
+                                         data-horarioUnDIa
+                                         th:attr="data-empleado=${h.empleado.id},
+                                             data-dia=${h.diaSemana},
+                                              data-turno=${h.turno}"
+                                         th:if="${h.empleado.id == emp.id and h.diaSemana == 'MARTES'}">
+                                         <span class="badge bg-info text-dark d-block mb-1"
+                                               th:text="${h.turno}">
+                                                                  </span>
+
+                                        <small class="text-muted">
+                                           <span th:if="${h.turno == 'MAÑANA'}">
+        08:00 - 13:00
+    </span>
+
+                                            <span th:if="${h.turno == 'TARDE'}">
+        13:00 - 18:00
+    </span>
+
+                                            <span th:if="${h.turno == 'NOCHE'}">
+        18:00 - 22:00
+    </span>
+
+                                            <!-- NUEVO -->
+                                            <span th:if="${h.turno == 'MAÑANA-TARDE'}">
+        08:00 - 18:00
+    </span>
+                                        </small>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- ===== MIERCOLES ===== -->
+                                <td>
+
+                                    <div th:each="h : ${listaHorarios}"
+                                         data-horarioUnDIa
+                                         th:attr="data-empleado=${h.empleado.id},
+                                         data-dia=${h.diaSemana},
+                                          data-turno=${h.turno}"
+                                         th:if="${h.empleado.id == emp.id and h.diaSemana == 'MIERCOLES'}">
+
+                                       <span class="badge bg-secondary d-block mb-1"
+                                         th:text="${h.turno}">
+                                             </span>
+
+                                        <small class="text-muted">
+
+
+                                            <span th:if="${h.turno == 'MAÑANA'}">
+        08:00 - 13:00
+    </span>
+
+                                            <span th:if="${h.turno == 'TARDE'}">
+        13:00 - 18:00
+    </span>
+
+                                            <span th:if="${h.turno == 'NOCHE'}">
+        18:00 - 22:00
+    </span>
+
+                                            <!-- NUEVO -->
+                                            <span th:if="${h.turno == 'MAÑANA-TARDE'}">
+        08:00 - 18:00
+    </span>
+
+                                        </small>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- ===== JUEVES ===== -->
+                                <td>
+
+                                    <div th:each="h : ${listaHorarios}"
+                                         data-horarioUnDIa
+                                         th:attr="data-empleado=${h.empleado.id},
+                                         data-dia=${h.diaSemana},
+                                           data-turno=${h.turno}"
+                                         th:if="${h.empleado.id == emp.id and h.diaSemana == 'JUEVES'}">
+
+                                         <span class="badge bg-primary d-block mb-1"
+                                         th:text="${h.turno}">
+                                            </span>
+
+                                        <small class="text-muted">
+
+                                         <span th:if="${h.turno == 'MAÑANA'}">
+        08:00 - 13:00
+    </span>
+
+                                            <span th:if="${h.turno == 'TARDE'}">
+        13:00 - 18:00
+    </span>
+
+                                            <span th:if="${h.turno == 'NOCHE'}">
+        18:00 - 22:00
+    </span>
+
+                                            <!-- NUEVO -->
+                                            <span th:if="${h.turno == 'MAÑANA-TARDE'}">
+        08:00 - 18:00
+    </span>
+
+                                        </small>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- ===== VIERNES ===== -->
+                                <td>
+
+                                    <div th:each="h : ${listaHorarios}"
+                                         data-horarioUnDIa
+                                         th:attr="data-empleado=${h.empleado.id},
+                                        data-dia=${h.diaSemana},
+                                         data-turno=${h.turno}"
+                                         th:if="${h.empleado.id == emp.id and h.diaSemana == 'VIERNES'}">
+
+                                        <span class="badge bg-success d-block mb-1"
+                                              th:text="${h.turno}">
+                                                </span>
+
+                                        <small class="text-muted">
+
+                                    <span th:if="${h.turno == 'MAÑANA'}">
+        08:00 - 13:00
+    </span>
+
+                                            <span th:if="${h.turno == 'TARDE'}">
+        13:00 - 18:00
+    </span>
+
+                                            <span th:if="${h.turno == 'NOCHE'}">
+        18:00 - 22:00
+    </span>
+
+                                            <!-- NUEVO -->
+                                            <span th:if="${h.turno == 'MAÑANA-TARDE'}">
+        08:00 - 18:00
+    </span>
+
+                                        </small>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- ===== SABADO ===== -->
+                                <td>
+
+                                    <div th:each="h : ${listaHorarios}"
+                                         data-horarioUnDIa
+                                         th:attr="data-empleado=${h.empleado.id},
+                                         data-dia=${h.diaSemana},
+                                             data-turno=${h.turno}"
+                                         th:if="${h.empleado.id == emp.id and h.diaSemana == 'SABADO'}">
+
+                                     <span class="badge bg-danger d-block mb-1"
+                                          th:text="${h.turno}">
+                                                 </span>
+
+                                        <small class="text-muted">
+
+                                   <span th:if="${h.turno == 'MAÑANA'}">
+        08:00 - 13:00
+    </span>
+
+                                            <span th:if="${h.turno == 'TARDE'}">
+        13:00 - 18:00
+    </span>
+
+                                            <span th:if="${h.turno == 'NOCHE'}">
+        18:00 - 22:00
+    </span>
+
+                                            <!-- NUEVO -->
+                                            <span th:if="${h.turno == 'MAÑANA-TARDE'}">
+        08:00 - 18:00
+    </span>
+
+                                        </small>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- ===== ACCIONES ===== -->
+                                <td>
+
+                                    <div class="d-flex justify-content-center gap-1">
+
+                                        <!-- EDITAR -->
+                                        <!-- si el empleado esta inactivo , desaparece boton editar -->
+                                        <button th:if="${emp.activo}"
+                                                class="btn btn-warning btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalHorario"
+                                                th:data-empleadoid="${emp.id}">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+
+                                        <!-- ELIMINAR -->
+                                        <a th:href="@{/admin/horarioUnDIas/eliminar/{id}(id=${emp.id})}"
+                                           class="btn btn-outline-danger btn-sm"
+                                           onclick="return confirm('¿Eliminar todos los horarioUnDIas del empleado?')">
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(listaEmpleados)}">
+
+                                <td colspan="8" class="text-muted py-4">
+
+                                    <i class="bi bi-inbox me-2"></i>
+                                    No hay empleados registrados aún.
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MODAL EMPLEADO — Registrar / Editar
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalEmpleado" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <div class="modal-header bg-dark text-white py-3 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-person-vcard me-2"></i>
+                    Registrar / Editar Empleado
+                </h5>
+
+
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form th:action="@{/admin/empleados/guardar}"
+                      th:object="${empleado}"
+                      method="post"
+                      id="formEmpleado">
+
+                    <input type="hidden" th:field="*{id}">
+
+                    <!-- SECCIÓN: Datos personales -->
+                    <p class="text-muted small text-uppercase fw-semibold border-bottom pb-1 mb-3"
+                       style="letter-spacing:0.07em;">
+                        <i class="bi bi-person me-1"></i>Datos Personales
+                    </p>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Nombre</label>
+                            <input type="text" th:field="*{nombre}"
+                                   class="form-control"  required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Apellido</label>
+                            <input type="text" th:field="*{apellido}"
+                                   class="form-control"  required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">DNI</label>
+                            <input type="text" th:field="*{dni}"
+                                   class="form-control"
+                                   maxlength="8" pattern="[0-9]{8}" title="Debe tener exactamente 8 numeros" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Teléfono</label>
+                            <input type="text" th:field="*{telefono}"
+                                   class="form-control"
+                                   maxlength="9" pattern="[0-9]{9}" title="Debe tener exactamente 9 numeros" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Correo</label>
+                            <input type="email" th:field="*{correo}"
+                                   class="form-control" placeholder="correo@ejemplo.com">
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN: Credenciales de acceso -->
+
+                    <p class="text-muted small text-uppercase fw-semibold border-bottom pb-1 mb-3 mt-4"
+                       style="letter-spacing:0.07em;">
+                        <i class="bi bi-shield-lock me-1"></i>Credenciales de Acceso
+                    </p>
+
+                    <div class="alert alert-info d-flex align-items-center gap-2 py-2 small mb-3">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>
+                El empleado usará estas credenciales para ingresar al sistema.
+                El rol es <strong>EMPLEADO</strong> por defecto.
+            </span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Username</label>
+                            <div class="input-group">
+                    <span class="input-group-text bg-light">
+                        <i class="bi bi-at"></i>
+                    </span>
+                                <input type="text" th:field="*{username}"
+                                       class="form-control"
+                                       placeholder="Ej: priscila" required>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Contraseña</label>
+                            <input type="password" th:field="*{password}"
+                                   class="form-control"
+                                   placeholder="******"
+                                   pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                                   title="La contraseña debe tener entre 8 y 16 caracteres, incluir una mayúscula, una minúscula, un número y un carácter especial."
+                                   required>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold small">Rol</label>
+                            <input type="text"
+                                   class="form-control bg-light text-muted"
+                                   value="EMPLEADO"
+                                   readonly>
+                            <!-- El rol siempre es EMPLEADO, el admin no se crea desde aquí -->
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4"
+                        data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="formEmpleado"
+                        class="btn btn-dark px-5 fw-semibold">
+                    <i class="bi bi-save me-2"></i>Guardar Empleado
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     MODAL HORARIO — Asignar / Editar
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalHorario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <!-- HEADER -->
+            <div class="modal-header bg-dark text-white py-3 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-calendar-week me-2"></i>
+                    Asignar Horarios Semanales
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <!-- BODY -->
+            <div class="modal-body p-4">
+
+                <form th:action="@{/admin/horarioUnDIas/guardar}"
+                      method="post"
+                      id="formHorario">
+
+                    <!-- EMPLEADO -->
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold small">
+                            Empleado
+                        </label>
+
+                        <!-- Seleccione solo empleados que no tengan horarios-->
+                        <select class="form-select"
+                                name="empleado.id"
+                                id="empleadoHorario"
+                                required>
+
+                            <option value="">
+                                Seleccione un empleado
+                            </option>
+
+                            <option th:each="emp : ${empleadosSinHorario}"
+                                    th:value="${emp.id}"
+                                    th:text="${emp.nombre + ' ' + emp.apellido}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- HORARIOS -->
+                    <div class="row g-3">
+
+                        <!-- LUNES -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">
+                                Lunes
+                            </label>
+
+                            <select class="form-select" name="lunes" id="lunes">
+                                <option value="">Sin asignar</option>
+                                <option value="MAÑANA">Mañana (08:00 - 13:00)</option>
+                                <option value="TARDE">Tarde (13:00 - 18:00)</option>
+                                <option value="NOCHE">Noche (18:00 - 22:00)</option>
+                                <!-- NUEVO -->
+                                <option value="MAÑANA-TARDE">
+                                    Mañana-Tarde (08:00 - 18:00)
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- MARTES -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">
+                                Martes
+                            </label>
+                            <select class="form-select" name="martes" id="martes">
+                                <option value="">Sin asignar</option>
+                                <option value="MAÑANA">Mañana (08:00 - 13:00)</option>
+                                <option value="TARDE">Tarde (13:00 - 18:00)</option>
+                                <option value="NOCHE">Noche (18:00 - 22:00)</option>
+                                <!-- NUEVO -->
+                                <option value="MAÑANA-TARDE">
+                                    Mañana-Tarde (08:00 - 18:00)
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- MIERCOLES -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">
+                                Miércoles
+                            </label>
+
+                            <select class="form-select" name="miercoles" id="miercoles">
+                                <option value="">Sin asignar</option>
+                                <option value="MAÑANA">Mañana (08:00 - 13:00)</option>
+                                <option value="TARDE">Tarde (13:00 - 18:00)</option>
+                                <option value="NOCHE">Noche (18:00 - 22:00)</option>
+                                <!-- NUEVO -->
+                                <option value="MAÑANA-TARDE">
+                                    Mañana-Tarde (08:00 - 18:00)
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- JUEVES -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">
+                                Jueves
+                            </label>
+
+                            <select class="form-select" name="jueves" id="jueves">
+                                <option value="">Sin asignar</option>
+                                <option value="MAÑANA">Mañana (08:00 - 13:00)</option>
+                                <option value="TARDE">Tarde (13:00 - 18:00)</option>
+                                <option value="NOCHE">Noche (18:00 - 22:00)</option>
+                                <!-- NUEVO -->
+                                <option value="MAÑANA-TARDE">
+                                    Mañana-Tarde (08:00 - 18:00)
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- VIERNES -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">
+                                Viernes
+                            </label>
+
+                            <select class="form-select" name="viernes" id="viernes">
+                                <option value="">Sin asignar</option>
+                                <option value="MAÑANA">Mañana (08:00 - 13:00)</option>
+                                <option value="TARDE">Tarde (13:00 - 18:00)</option>
+                                <option value="NOCHE">Noche (18:00 - 22:00)</option>
+                                <!-- NUEVO -->
+                                <option value="MAÑANA-TARDE">
+                                    Mañana-Tarde (08:00 - 18:00)
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- SABADO -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">
+                                Sábado
+                            </label>
+
+                            <select class="form-select" name="sabado" id="sabado">
+                                <option value="">Sin asignar</option>
+                                <option value="MAÑANA">Mañana (08:00 - 13:00)</option>
+                                <option value="TARDE">Tarde (13:00 - 18:00)</option>
+                                <option value="NOCHE">Noche (18:00 - 22:00)</option>
+                                <!-- NUEVO -->
+                                <option value="MAÑANA-TARDE">
+                                    Mañana-Tarde (08:00 - 18:00)
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="modal-footer bg-light px-4 py-3">
+
+                <button type="button"
+                        class="btn btn-outline-secondary px-4"
+                        data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <button type="submit"
+                        form="formHorario"
+                        class="btn btn-dark px-5 fw-semibold">
+
+                    <i class="bi bi-save me-2"></i>
+                    Guardar Horarios
+
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ══════════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════════ -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // ── Modal EMPLEADO: cargar datos al editar ──
+        var modalEmpleado = document.getElementById('modalEmpleado');
+        if (modalEmpleado) {
+            modalEmpleado.addEventListener('show.bs.modal', function (event) {
+                var btn = event.relatedTarget;
+                var passwordInput = document.getElementById('password'); // ← declarar aquí
+
+                // Si el boton tiene un "data-id" se trata de  MODO EDITAR →
+                if (btn && btn.getAttribute('data-id')) {
+                    // hacemos que es el pasword sea innecesario al editar
+                    passwordInput.removeAttribute('required');
+                    passwordInput.removeAttribute('pattern');
+                    passwordInput.placeholder = 'Dejar vacío para no cambiar';
+
+                    document.getElementById('id').value        = btn.getAttribute('data-id');
+                    document.getElementById('nombre').value    = btn.getAttribute('data-nombre');
+                    document.getElementById('apellido').value  = btn.getAttribute('data-apellido');
+                    document.getElementById('dni').value       = btn.getAttribute('data-dni');
+                    document.getElementById('correo').value    = btn.getAttribute('data-correo');
+                    document.getElementById('telefono').value  = btn.getAttribute('data-telefono');
+                    document.getElementById('username').value  = btn.getAttribute('data-username');
+                    document.getElementById('password').value  = '';
+                } else {
+
+                    // si no tiene ni un data , se trata de MODO CREAR
+
+                    // contraseña obligatoria
+                    passwordInput.setAttribute('required', 'required');
+                    passwordInput.setAttribute('pattern',
+                        '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,16}$');
+                    passwordInput.placeholder = '******';
+
+                    document.getElementById('id').value        = '';
+                    document.getElementById('nombre').value    = '';
+                    document.getElementById('apellido').value  = '';
+                    document.getElementById('dni').value       = '';
+                    document.getElementById('correo').value    = '';
+                    document.getElementById('telefono').value  = '';
+                    document.getElementById('username').value  = '';
+                    document.getElementById('password').value  = '';
+                }
+            });
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        // --- Modal de horario------
+
+        // Obtiene el id del modal de horarios
+        var modalHorario = document.getElementById('modalHorario');
+
+        // Verifica que el modal exista
+        if (modalHorario) {
+
+             // Ejecuta las acciones de CREAR o EDITAR justo antes de abrir el modal
+            modalHorario.addEventListener('show.bs.modal', function (event) {
+
+                // ==========================
+                // MODO CREAR HORARIO
+                // ==========================
+
+                // Obten el Botón que abrió el modal "Asignar Horario"
+                var btn = event.relatedTarget;
+
+                // Limpiar los turnos de todos los días
+                ['lunes','martes','miercoles','jueves','viernes','sabado']
+                    .forEach(function(d) {
+                        document.getElementById(d).value = '';
+                    });
+
+                // Luego , obten el select donde se muestra el empleado
+                var selectEmpleado = document.getElementById('empleadoHorario');
+
+                    // Si no existe un empleado asociado, es un nuevo registro
+                    if (!btn || !btn.getAttribute('data-empleadoid')) {
+
+                    // entonces permitele  al select seleccionar cualquier empleado
+                    selectEmpleado.disabled = false;
+                    selectEmpleado.value = '';
+
+                    // Eliminar el input oculto si quedó de una edición anterior ( pa wuebiar )
+                    var viejoHidden = document.getElementById('empleadoIdHidden');
+                    if (viejoHidden) viejoHidden.remove();
+
+                    return;
+                }
+
+                // ==========================
+                // MODO EDICIÓN
+                // ==========================
+
+                // Obtener el ID del select del empleado seleccionado
+                var empleadoId = btn.getAttribute('data-empleadoid');
+
+                // Muestra el empleado pero  bloquea su modificación xq se trata de editar sus horarios , no su empleado .
+                selectEmpleado.value = empleadoId;
+                selectEmpleado.disabled = true;
+
+                // Crear un input oculto para enviar el ID al servidor,
+                // ya que los campos disabled no se envían en el formulario
+                var hidden = document.getElementById('empleadoIdHidden');
+
+                if (!hidden) {
+                    hidden = document.createElement('input');
+                    hidden.type = 'hidden';
+                    hidden.name = 'empleado.id';
+                    hidden.id = 'empleadoIdHidden';
+
+                    document.getElementById('formHorario').appendChild(hidden);
+                }
+
+                // Asignar el ID del empleado al input oculto
+                hidden.value = empleadoId;
+
+                // Cargar los horarios registrados del empleado
+                document.querySelectorAll('[data-horarioUnDIa]').forEach(function(item) {
+
+                    // Solo cargar los horarios del empleado seleccionado
+                    if (item.dataset.empleado === empleadoId) {
+
+                        // Obtener el día y el turno correspondiente
+                        var dia = item.dataset.dia.toLowerCase();
+
+                        // Asignar el turno al select del día correspondiente
+                        if (document.getElementById(dia)) {
+                            document.getElementById(dia).value = item.dataset.turno;
+                        }
+                    }
+                });
+            });
+        }
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+
+    // ---- Mostrar advertencia a empleados sin horario
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Obtener todas las filas de empleados
+        const filas = document.querySelectorAll('[data-empleadofila]');
+
+        filas.forEach(fila => {
+
+            // ID del empleado de la fila actual
+            const empleadoId = fila.dataset.empleadofila;
+
+            // Buscar si el empleado tiene al menos un horario registrado
+            const tieneHorario = document.querySelector(
+                `[data-horarioUnDIa][data-empleado="${empleadoId}"]`
+            );
+
+            // Si no tiene horario, entonces muestra  un botón de "advertencia"
+            if (!tieneHorario) {
+
+                fila.innerHTML += `
+                <button type="button"
+                        class="btn btn-sm btn-warning rounded-circle ms-2 p-0"
+                        style="width:22px;height:22px;"
+                        data-bs-toggle="tooltip"
+                        title="Este empleado no tiene asignado un horario. ¡ASÍGNELO!">
+
+                    <i class="bi bi-question"></i>
+
+                </button>
+            `;
+            }
+        });
+
+        // Finalmente ,
+        // "Busca todos los elementos de la página que tengan data-bs-toggle="tooltip" , (boton de aqui arribita) y actívales el tooltip de Bootstrap , para mostrar el mensajito del boton .
+        const tooltipTriggerList = [].slice.call(
+            document.querySelectorAll('[data-bs-toggle="tooltip"]')
+        );
+
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+    });
+</script>
+
+</body>
+
+</html>

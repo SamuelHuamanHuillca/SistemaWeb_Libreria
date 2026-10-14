@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- Agregamos el namespace de Thymeleaf para que funcione el th: -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librería - Acción</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark  py-3">
+    <div class="container-fluid px-5">
+        <!-- Usamos @{/inicio} que definimos en tu nuevo Controller -->
+        <a class="navbar-brand fw-bold" th:href="@{/inicio}">LibreríaMike</a>
+
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link active fw-bold" th:href="@{/inicio}">Inicio</a>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" style="cursor: pointer;">
+                        Categorías
+                    </a>
+                    <ul class="dropdown-menu">
+                        <!-- Rutas mapeadas al Controller de Usuario -->
+                        <li><a class="dropdown-item" th:href="@{/usuario/accion}">Accion</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/romantico}">Romantico</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/terror}">Terror</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/fantasia}">Fantasia</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold" th:href="@{/usuario/publicidad}">Promociones</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold" th:href="@{/usuario/contacto}">Contacto</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Ruta para el login de admin (asumiendo que tienes un GetMapping para /admin/login) -->
+                <a th:href="@{/login}" class="text-white fs-5">
+                    <i class="bi bi-person-circle"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- SECCIÓN LIBROS DE ACCIÓN -->
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Libros de Acción</h2>
+
+    <div class="row g-4">
+
+        <!-- Libro 1 -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <!-- IMPORTANTE: th:src apunta a la carpeta dentro de 'static' -->
+                <img th:src="@{/Img/accion/Operación Fuego.jpg}" class="card-img-top" alt="Libro acción">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Operación Fuego</h5>
+                    <p class="card-text">Una misión secreta llena de explosiones y peligro.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Libro 2 -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <img th:src="@{/Img/accion/Código Letal.jpg}" class="card-img-top" alt="Libro acción">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Código Letal</h5>
+                    <p class="card-text">Un agente lucha contra una amenaza global.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Libro 3 -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <img th:src="@{/Img/accion/Persecución Mortal.webp}" class="card-img-top" alt="Libro acción">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Persecución Mortal</h5>
+                    <p class="card-text">Una carrera contra el tiempo para salvar vidas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Libro 4 -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <img th:src="@{/Img/accion/Zona de Guerra.jpg}" class="card-img-top" alt="Libro acción">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Zona de Guerra</h5>
+                    <p class="card-text">Soldados enfrentan el caos en territorio enemigo.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-dark text-white text-center py-3 mt-5">
+    © 2026 Librería - Todos los derechos reservados
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

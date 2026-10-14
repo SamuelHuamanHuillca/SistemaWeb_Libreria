@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+
+<body>
+
+<nav th:fragment="sidebar(paginaActiva)"
+     class="col-md-2 d-flex flex-column bg-dark text-white min-vh-100 p-0"
+     style="min-width: 220px; max-width: 220px;">
+
+    <!-- CABECERA: nombre y rol -->
+    <div class="px-3 pt-4 pb-3 border-bottom border-secondary">
+
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center"
+                 style="width:36px; height:36px; flex-shrink:0;">
+                <i class="bi bi-person-fill text-white" style="font-size:1rem;"></i>
+            </div>
+            <div>
+                <div class="fw-bold text-white small lh-1">
+                  <span sec:authentication="principal.nombreCompleto"></span>
+                </div>
+                <span class="badge bg-primary mt-1" style="font-size:0.65rem;">
+                    EMPLEADO
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- NAVEGACIÓN REDUCIDA -->
+    <ul class="nav flex-column px-2 pt-3 flex-grow-1">
+
+        <!-- Separador: Inventario -->
+        <li class="nav-item mt-1 mb-1 px-2">
+            <span class="text-secondary" style="font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">
+                Operaciones
+            </span>
+        </li>
+
+        <!-- Inventario -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/empleado/inventario}"
+               th:classappend="${paginaActiva == 'inventario'} ? ' active bg-primary bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-boxes"></i>
+                <span class="small">Inventario</span>
+            </a>
+        </li>
+
+        <!-- Separador: Historial -->
+        <li class="nav-item mt-2 mb-1 px-2">
+            <span class="text-secondary" style="font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">
+                Historial
+            </span>
+        </li>
+
+        <!-- Mis movimientos -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/empleado/mis-movimientos}"
+               th:classappend="${paginaActiva == 'mis-movimientos'} ? ' active bg-primary bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-clock-history"></i>
+                <span class="small">Mis Movimientos</span>
+            </a>
+        </li>
+
+    </ul>
+
+    <!-- CERRAR SESIÓN -->
+    <div class="px-2 pb-3 mt-auto border-top border-secondary pt-3">
+
+
+        <form th:action="@{/logout}" method="post" class="w-100">
+            <button type="submit"
+                    class="btn btn-outline-danger w-100 btn-sm d-flex align-items-center justify-content-center gap-2"
+                    style="background: none; cursor: pointer;">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="small">Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
+
+</nav>
+
+</body>
+</html>

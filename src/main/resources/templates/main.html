@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LibreríaMike - Inicio</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3">
+    <div class="container-fluid px-5">
+
+        <a class="navbar-brand fw-bold" th:href="@{/inicio}">LibreríaMike</a>
+
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link active fw-bold" th:href="@{/inicio}">Inicio</a>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" style="cursor: pointer;">
+                        Categorías
+                    </a>
+                    <ul class="dropdown-menu">
+                        <!-- Rutas corregidas sin .html y apuntando al Controller de usuario -->
+                        <li><a class="dropdown-item" th:href="@{/usuario/accion}">Accion</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/romantico}">Romance</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/terror}">Terror</a></li>
+                        <li><a class="dropdown-item" th:href="@{/usuario/fantasia}">Fantasia</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold" th:href="@{/usuario/publicidad}">Promociones</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold" th:href="@{/usuario/contacto}">Contacto</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3">
+                <a th:href="@{/login}" class="text-white fs-5">
+                    <i class="bi bi-person-circle"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- CARRUSEL -->
+<div id="carouselLibros" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        <!-- th:src corregido para apuntar a la carpeta Img dentro de static -->
+        <div class="carousel-item active">
+            <img th:src="@{/Img/Promoción 1.jpg}" class="d-block w-100" alt="Promoción 1">
+        </div>
+        <div class="carousel-item">
+            <img th:src="@{/Img/Promoción 2.jpg}" class="d-block w-100" alt="Promoción 2">
+        </div>
+        <div class="carousel-item">
+            <img th:src="@{/Img/Promoción 3.jpg}" class="d-block w-100" alt="Promoción 3">
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselLibros" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselLibros" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- CATEGORÍAS (Imágenes Externas de Crisol) -->
+<div class="container mt-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <img src="https://iep.org.pe/wp-content/uploads/2016/07/20160706-Foto-nota.jpg"
+                     class="img-fluid rounded" alt="Categoría 1">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlislikXsg25lrxCyycgrxlMdccV32p9U55xzcqj9V9nqewXXdA2CmLREx&s=10"
+                     class="img-fluid rounded" alt="Categoría 2" >
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <img src="https://www.crisol.com.pe/media/wysiwyg/internas/novedades/bnd_novedades_9788410641761_04.webp"
+                     class="img-fluid rounded" alt="Categoría 3">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PRODUCTOS DESTACADOS (Imágenes Externas) -->
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Productos Destacados</h2>
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card text-center h-100 shadow-sm">
+                <img src="https://www.crisol.com.pe/media/catalog/product/9/7/9786125156037_5olbkxxzwsrer3eh.png"
+                     class="card-img-top p-3" alt="Proyecto Hail Mary">
+                <div class="card-body">
+                    <h6 class="card-title">Proyecto Hail Mary</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100 shadow-sm">
+                <img src="https://www.crisol.com.pe/media/catalog/product/9/7/9788466669238.jpg"
+                     class="card-img-top p-3" alt="Libro 2">
+                <div class="card-body">
+                    <h6 class="card-title">Allí donde nace el día</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100 shadow-sm">
+                <img src="https://www.crisol.com.pe/media/catalog/product/t/o/todos-los-cuentos.jpg"
+                     class="card-img-top p-3" alt="Libro 3">
+                <div class="card-body">
+                    <h6 class="card-title">Todos los cuentos</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center h-100 shadow-sm">
+                <img src="https://www.crisol.com.pe/media/catalog/product/9/7/9786125044211.jpg"
+                     class="card-img-top p-3" alt="Trilce">
+                <div class="card-body">
+                    <h6 class="card-title">Trilce</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-dark text-white text-center py-3 mt-5">
+    © 2026 LibreríaMike - Todos los derechos reservados
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+
+
+<body>
+
+<nav th:fragment="sidebar(paginaActiva)"
+     class="col-md-2 d-flex flex-column bg-dark text-white min-vh-100 p-0"
+     style="min-width: 220px; max-width: 220px;">
+
+    <!-- CABECERA: nombre y rol -->
+    <div class="px-3 pt-4 pb-3 border-bottom border-secondary">
+
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="rounded-circle bg-success d-flex align-items-center justify-content-center"
+                 style="width:36px; height:36px; flex-shrink:0;">
+                <i class="bi bi-person-fill text-white" style="font-size:1rem;"></i>
+            </div>
+            <div>
+                <div class="fw-bold text-white small lh-1">
+                    <span sec:authentication="principal.nombreCompleto"></span>
+                </div>
+                <span class="badge bg-success mt-1" style="font-size:0.65rem;">
+                    ADMIN
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <ul class="nav flex-column px-2 pt-3 flex-grow-1">
+
+        <!-- Separador: Gestión -->
+        <li class="nav-item mt-2 mb-1 px-2">
+            <span class="text-secondary" style="font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">
+                Gestión
+            </span>
+        </li>
+
+        <!-- Empleados -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/admin/empleados}"
+               th:classappend="${paginaActiva == 'empleados'} ? ' active bg-success bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-people-fill"></i>
+                <span class="small">Empleados</span>
+            </a>
+        </li>
+
+        <!-- Libros -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/admin/libros}"
+               th:classappend="${paginaActiva == 'libros'} ? ' active bg-success bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-book-fill"></i>
+                <span class="small">Libros</span>
+            </a>
+        </li>
+
+        <!-- Categorías -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/admin/categorias}"
+               th:classappend="${paginaActiva == 'categorias'} ? ' active bg-success bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-tags-fill"></i>
+                <span class="small">Categorías</span>
+            </a>
+        </li>
+
+        <!-- Proveedores -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/admin/proveedores}"
+               th:classappend="${paginaActiva == 'proveedores'} ? ' active bg-success bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-truck"></i>
+                <span class="small">Proveedores</span>
+            </a>
+        </li>
+
+        <!-- Separador: Operaciones -->
+        <li class="nav-item mt-2 mb-1 px-2">
+            <span class="text-secondary" style="font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">
+                Operaciones
+            </span>
+        </li>
+
+        <!-- Movimientos -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/admin/movimientos}"
+               th:classappend="${paginaActiva == 'movimientos'} ? ' active bg-success bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-arrow-left-right"></i>
+                <span class="small">Movimientos</span>
+            </a>
+        </li>
+
+        <!-- Metricas  -->
+
+        <li class="nav-item mb-1">
+            <a th:href="@{/admin/metricas}"
+               th:classappend="${paginaActiva == 'metricas'} ? ' active bg-success bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-speedometer"></i>
+                <span class="small">Metricas</span>
+            </a>
+        </li>
+
+        <!-- Separador: Inteligencia -->
+        <li class="nav-item mt-2 mb-1 px-2">
+            <span class="text-secondary" style="font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">
+                Inteligencia
+            </span>
+        </li>
+
+        <!-- Asistente IA -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/admin/asistente}"
+               th:classappend="${paginaActiva == 'asistente'} ? ' active bg-success bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-stars"></i>
+                <span class="small">Asistente IA</span>
+            </a>
+        </li>
+
+        <!-- Separador: Cuenta -->
+        <li class="nav-item mt-2 mb-1 px-2">
+            <span class="text-secondary" style="font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">
+                Cuenta
+            </span>
+        </li>
+
+        <!-- Perfil -->
+        <li class="nav-item mb-1">
+            <a th:href="@{/admin/perfil}"
+               th:classappend="${paginaActiva == 'perfil'} ? ' active bg-success bg-opacity-25 rounded' : ''"
+               class="nav-link text-white d-flex align-items-center gap-2 py-2 px-2 rounded">
+                <i class="bi bi-person-circle"></i>
+                <span class="small">Mi Perfil</span>
+            </a>
+        </li>
+
+    </ul>
+
+    <!-- CERRAR SESIÓN  con protección CSRF) -->
+    <div class="px-2 pb-3 mt-auto border-top border-secondary pt-3">
+
+        <!-- Usamos un formulario POST para que Thymeleaf inyecte el token CSRF automáticamente -->
+
+        <form th:action="@{/logout}" method="post" class="w-100">
+            <button type="submit"
+                    class="btn btn-outline-danger w-100 btn-sm d-flex align-items-center justify-content-center gap-2"
+                    style="background: none; cursor: pointer;">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="small">Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
+
+</nav>
+
+</body>
+
+
+
+</html>
