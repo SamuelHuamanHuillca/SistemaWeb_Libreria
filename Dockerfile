@@ -3,7 +3,6 @@ FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /app
 
 # Copiamos los archivos de configuración de Maven y el código fuente
-mvnw pom.xml ./
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
 COPY src src
