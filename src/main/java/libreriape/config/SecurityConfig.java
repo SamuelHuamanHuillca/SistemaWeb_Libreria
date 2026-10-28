@@ -28,7 +28,6 @@ public class SecurityConfig {
   @Autowired
   private JwtUtils jwtUtils;
 
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
@@ -111,16 +110,17 @@ public class SecurityConfig {
     }
 
     // ─── 3. EL DAO AUTHENTICATION PROVIDER ─────────────────────────
+
     @Bean
-    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
+    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
+
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
 
-        provider.setPasswordEncoder(passwordEncoder());
+        provider.setPasswordEncoder(passwordEncoder);
         provider.setUserDetailsService(userDetailsService);
 
         return provider;
     }
-
     // ─── 4. PASSWORD ENCODER ───────────────────────────────────────
     @Bean
     public PasswordEncoder passwordEncoder() {
