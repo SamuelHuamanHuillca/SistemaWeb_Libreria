@@ -23,7 +23,7 @@ public class Movimiento {
 
     @ManyToOne
     @JoinColumn(name = "empleado_id")
-    private Empleado usuario;
+    private Usuario usuario;
 
 
     public Long getId() { return id; }
@@ -44,6 +44,6 @@ public class Movimiento {
     public Libro getLibro() { return libro; }
     public void setLibro(Libro libro) { this.libro = libro; }
 
-    public Empleado getUsuario() { return usuario; }
-    public void setUsuario(Empleado usuario) { this.usuario = usuario; }
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
 }

@@ -1,41 +1,27 @@
 package libreriape.repository;
 
-
 import libreriape.entity.Movimiento;
-import libreriape.entity.Empleado;
+import libreriape.entity.Usuario;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.lang.Nullable;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
+public interface MovimientoRepository extends JpaRepository<Movimiento, Long>, JpaSpecificationExecutor<Movimiento> {
 
-public interface MovimientoRepository extends JpaRepository<Movimiento, Long> {
+    @EntityGraph(attributePaths = {"libro", "libro.categoria", "usuario"})
+    List<Movimiento> findByUsuarioOrderByFechaDesc(Usuario usuario);
 
+    @Override
+    @EntityGraph(attributePaths = {"libro", "libro.categoria", "usuario"})
+    List<Movimiento> findAll(@Nullable Specification<Movimiento> spec);
 
-    List<Movimiento> findByUsuarioOrderByFechaDesc(Empleado usuario);
-
-
-    @Query("""
-        SELECT m FROM Movimiento m
-        WHERE (:tipo IS NULL OR m.tipo = :tipo)
-        AND (:usuario IS NULL OR m.usuario = :usuario)
-        AND (
-            (:desde IS NULL OR :hasta IS NULL)
-            OR m.fecha BETWEEN :desde AND :hasta 
-        )
-        ORDER BY m.fecha DESC
-    """)
-    List<Movimiento> filtrarMovimientos(
-            @Param("tipo") String tipo,
-            @Param("usuario") Empleado usuario,
-            @Param("desde") LocalDateTime desde,
-            @Param("hasta") LocalDateTime hasta
-    );
-
-    // Trae los movimientos del año actual
+    // Trae los movimientos del año actual con su usuario en una sola consulta
+    @EntityGraph(attributePaths = {"usuario"})
     @Query("SELECT m FROM Movimiento m WHERE YEAR(m.fecha) = YEAR(CURRENT_DATE)")
     List<Movimiento> findMovimientosAnioActual();
-
 }

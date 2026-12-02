@@ -1,5 +1,6 @@
 package libreriape.config;
 
+import jakarta.servlet.DispatcherType;
 import libreriape.util.JwtTokenValidator;
 import libreriape.util.JwtUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +40,8 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/login","/Img/**", "/inicio", "/usuario/**", "/volver", "/css/**", "/js/**").permitAll()
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/login","/Img/**", "/inicio", "/usuario/**", "/volver", "/css/**", "/js/**", "/error", "/favicon.ico").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/empleado/**").hasRole("EMPLEADO")
                         .anyRequest().denyAll()

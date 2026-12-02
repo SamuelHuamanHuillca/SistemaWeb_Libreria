@@ -113,9 +113,9 @@
                                 <!-- Libro -->
                                 <td class="text-start">
                                     <div class="fw-semibold"
-                                         th:text="${mov.libro.titulo}"></div>
+                                         th:text="${mov.libro?.titulo ?: 'Sin libro'}"></div>
                                     <div class="text-muted" style="font-size:0.72rem;"
-                                         th:text="${mov.libro.categoria.nombre}"></div>
+                                         th:text="${mov.libro?.categoria?.nombre ?: 'Sin categoría'}"></div>
                                 </td>
 
                                 <!-- Tipo -->
@@ -140,7 +140,7 @@
 
                                 <!-- Fecha -->
                                 <td class="pe-3 text-muted"
-                                    th:text="${#temporals.format(mov.fecha, 'dd/MM/yyyy HH:mm')}">
+                                    th:text="${mov.fecha != null ? #temporals.format(mov.fecha, 'dd/MM/yyyy HH:mm') : '—'}">
                                 </td>
 
                             </tr>

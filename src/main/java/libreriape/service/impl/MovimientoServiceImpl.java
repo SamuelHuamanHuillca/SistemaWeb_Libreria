@@ -1,5 +1,6 @@
 package libreriape.service.impl;
 
+import jakarta.persistence.criteria.Predicate;
 import libreriape.entity.Empleado;
 import libreriape.entity.Libro;
 import libreriape.entity.Movimiento;
@@ -8,11 +9,13 @@ import libreriape.repository.LibroRepository;
 import libreriape.repository.MovimientoRepository;
 import libreriape.service.MovimientoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -27,39 +30,45 @@ public class MovimientoServiceImpl implements MovimientoService {
     @Autowired
     private LibroRepository libroRepository;
 
-
     @Override
     public List<Movimiento> filtrar(String tipo,
                                     Long usuarioId,
                                     String fechaDesde,
                                     String fechaHasta) {
 
-        LocalDateTime desde = null;
-        LocalDateTime hasta = null;
+        LocalDateTime desde = (fechaDesde != null && !fechaDesde.isBlank())
+                ? LocalDate.parse(fechaDesde).atStartOfDay()
+                : null;
+        LocalDateTime hasta = (fechaHasta != null && !fechaHasta.isBlank())
+                ? LocalDate.parse(fechaHasta).atTime(LocalTime.MAX)
+                : null;
 
-        if (fechaDesde != null && !fechaDesde.isBlank()
-                && fechaHasta != null && !fechaHasta.isBlank()) {
+        String tipoFiltro = (tipo != null && !tipo.isBlank()) ? tipo.trim() : null;
 
-            desde = LocalDate.parse(fechaDesde).atStartOfDay();
-            hasta = LocalDate.parse(fechaHasta).atTime(LocalTime.MAX);
-        }
+        Specification<Movimiento> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
 
-        Empleado empleado = null;
+            if (tipoFiltro != null) {
+                predicates.add(cb.equal(root.get("tipo"), tipoFiltro));
+            }
+            if (usuarioId != null) {
+                predicates.add(cb.equal(root.get("usuario").get("id"), usuarioId));
+            }
+            if (desde != null && hasta != null) {
+                predicates.add(cb.between(root.get("fecha"), desde, hasta));
+            } else if (desde != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("fecha"), desde));
+            } else if (hasta != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("fecha"), hasta));
+            }
 
-        if (usuarioId != null) {
-            empleado = empleadoRepository.findById(usuarioId)
-                    .orElse(null);
-        }
+            if (query != null) {
+                query.orderBy(cb.desc(root.get("fecha")));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
 
-        // Envía los filtros al repositorio.
-        return movimientoRepository.filtrarMovimientos(
-
-                (tipo == null || tipo.isBlank()) ? null : tipo,
-
-                empleado,
-                desde,
-                hasta
-        );
+        return movimientoRepository.findAll(spec);
     }
 
     // ─── Movimientos del empleado exclusivos para el ────────────────────────
@@ -69,7 +78,6 @@ public class MovimientoServiceImpl implements MovimientoService {
                 .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
         return movimientoRepository.findByUsuarioOrderByFechaDesc(empleado);
     }
-
 
     @Override
     public void registrarMovimiento(Long libroId, String tipo,
