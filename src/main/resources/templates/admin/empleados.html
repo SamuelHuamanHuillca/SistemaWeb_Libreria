@@ -43,11 +43,23 @@
             ══════════════════════════════════════ -->
             <div class="card border-0 shadow-sm mb-5">
 
-                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3 flex-wrap gap-2">
                 <span class="fw-semibold">
                     <i class="bi bi-people-fill me-2"></i>Lista de Empleados
                 </span>
-
+                    <div class="d-flex gap-2 flex-wrap">
+                        <select id="filtroEmpNombre" class="form-select form-select-sm w-auto">
+                            <option value="">Todos los empleados</option>
+                            <option th:each="emp : ${listaEmpleados}"
+                                    th:value="${emp.id}"
+                                    th:text="${emp.nombre + ' ' + emp.apellido}"></option>
+                        </select>
+                        <select id="filtroEmpEstado" class="form-select form-select-sm w-auto">
+                            <option value="">Todos los estados</option>
+                            <option value="true">Activos</option>
+                            <option value="false">Inactivos</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="card-body p-0">
@@ -70,7 +82,9 @@
                             </thead>
 
                             <tbody>
-                            <tr th:each="emp : ${listaEmpleados}">
+                            <tr th:each="emp : ${listaEmpleados}"
+                                th:data-empid="${emp.id}"
+                                th:data-activo="${emp.activo}">
 
                                 <!-- Nombre -->
                                 <td class="text-start ps-3 fw-semibold"
@@ -171,11 +185,18 @@
                 </span>
                 </div>
 
-                <button class="btn btn-outline-dark btn-sm"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modalHorario">
-                    <i class="bi bi-plus-circle me-1"></i>Asignar Horario
-                </button>
+                <div class="d-flex gap-2 align-items-center">
+                    <select id="filtroHorarioEstado" class="form-select form-select-sm w-auto">
+                        <option value="">Todos los estados</option>
+                        <option value="true">Activos</option>
+                        <option value="false">Inactivos</option>
+                    </select>
+                    <button class="btn btn-outline-dark btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalHorario">
+                        <i class="bi bi-plus-circle me-1"></i>Asignar Horario
+                    </button>
+                </div>
 
 
             </div>
@@ -192,7 +213,7 @@
 
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle text-center mb-0 small">
+                        <table class="table table-hover align-middle text-center mb-0 small" id="tablaHorarios">
 
                             <thead class="table-dark text-uppercase"
                                    style="font-size:0.72rem; letter-spacing:0.05em;">
@@ -219,6 +240,7 @@
                             <!--Muestra el horario únicamente si el empleado actual (emp) tiene un horario registrado -->
                             <tr th:each="emp : ${listaEmpleados}"
                                 th:if="${#lists.contains(listaHorarios.![empleado.id], emp.id)}"
+                                th:data-activo="${emp.activo}"
                                 th:classappend="${!emp.activo} ? 'table-danger bg-opacity-10' : ''">
 
                                 <!-- EMPLEADO -->
@@ -1140,6 +1162,25 @@
 
         tooltipTriggerList.forEach(function (tooltipTriggerEl) {
             new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        function filtrarEmpleados() {
+            const empId = document.getElementById('filtroEmpNombre').value;
+            const estado = document.getElementById('filtroEmpEstado').value;
+            document.querySelectorAll('#tablaEmpleados tbody tr[data-empid]').forEach(tr => {
+                const matchId = !empId || tr.getAttribute('data-empid') === empId;
+                const matchEstado = !estado || tr.getAttribute('data-activo') === estado;
+                tr.style.display = (matchId && matchEstado) ? '' : 'none';
+            });
+        }
+        document.getElementById('filtroEmpNombre').addEventListener('change', filtrarEmpleados);
+        document.getElementById('filtroEmpEstado').addEventListener('change', filtrarEmpleados);
+
+        document.getElementById('filtroHorarioEstado').addEventListener('change', function () {
+            const estado = this.value;
+            document.querySelectorAll('#tablaHorarios tbody tr[data-activo]').forEach(tr => {
+                tr.style.display = (!estado || tr.getAttribute('data-activo') === estado) ? '' : 'none';
+            });
         });
 
     });

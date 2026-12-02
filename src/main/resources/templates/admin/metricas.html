@@ -34,14 +34,28 @@
 
                 <div class="col-12 col-lg-6">
                     <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-dark text-white py-3"><span class="fw-semibold"><i class="bi bi-person-down me-2 text-success"></i>N° Movimientos de Entrada por empleado (Últimas 6 Semanas)</span></div>
+                        <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                            <span class="fw-semibold small"><i class="bi bi-person-down me-2 text-success"></i>N° Movimientos de Entrada por empleado (Últimas 6 Semanas)</span>
+                            <select id="filtroG3" class="form-select form-select-sm w-auto bg-secondary text-white border-0">
+                                <option value="top5_desc" selected>Top 5 (Más entradas)</option>
+                                <option value="top5_asc">Top 5 (Menos entradas)</option>
+                                <option value="todos">Todos</option>
+                            </select>
+                        </div>
                         <div class="card-body p-3" style="height:300px;"><canvas id="chartG3"></canvas></div>
                     </div>
                 </div>
 
                 <div class="col-12 col-lg-6">
                     <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-dark text-white py-3"><span class="fw-semibold"><i class="bi bi-person-up me-2 text-danger"></i>N° Movimientos de Salida por empleado (Últimas 6 Semanas)</span></div>
+                        <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                            <span class="fw-semibold small"><i class="bi bi-person-up me-2 text-danger"></i>N° Movimientos de Salida por empleado (Últimas 6 Semanas)</span>
+                            <select id="filtroG4" class="form-select form-select-sm w-auto bg-secondary text-white border-0">
+                                <option value="top5_desc" selected>Top 5 (Más salidas)</option>
+                                <option value="top5_asc">Top 5 (Menos salidas)</option>
+                                <option value="todos">Todos</option>
+                            </select>
+                        </div>
                         <div class="card-body p-3" style="height:300px;"><canvas id="chartG4"></canvas></div>
                     </div>
                 </div>
@@ -107,20 +121,56 @@
         new Chart(document.getElementById('chartG2'), { type: 'bar', data: { labels: mesesLabels, datasets: [{ data: dataG2, backgroundColor: '#dc3545', borderRadius: 4 }] }, options: configEjes('Meses del Año', 'Cantidad de Libros') });
 
         // --- G3 Y G4 ---
-        const colores = ['#0d6efd', '#6f42c1', '#17a2b8', '#fd7e14'];
-
+        const colores = ['#0d6efd', '#6f42c1', '#17a2b8', '#fd7e14', '#198754', '#dc3545'];
         const mapG3 = /*[[${g3Data}]]*/ {};
-        const datasetsG3 = Object.keys(mapG3).map((emp, idx) => ({
-            label: emp, data: mapG3[emp], borderColor: colores[idx % colores.length], tension: 0.2, fill: false, pointRadius: 4
-        }));
-
         const mapG4 = /*[[${g4Data}]]*/ {};
-        const datasetsG4 = Object.keys(mapG4).map((emp, idx) => ({
-            label: emp, data: mapG4[emp], borderColor: colores[idx % colores.length], tension: 0.2, fill: false, pointRadius: 4
-        }));
 
-        new Chart(document.getElementById('chartG3'), { type: 'line', data: { labels: semanasLabels, datasets: datasetsG3 }, options: configEjes('Últimas 6 Semanas', 'Cantidad de Operaciones', true) });
-        new Chart(document.getElementById('chartG4'), { type: 'line', data: { labels: semanasLabels, datasets: datasetsG4 }, options: configEjes('Últimas 6 Semanas', 'Cantidad de Operaciones', true) });
+        function construirDatasets(mapa, modo) {
+            let entries = Object.keys(mapa).map(emp => {
+                const serie = mapa[emp] || [];
+                const total = serie.reduce((acc, val) => acc + (Number(val) || 0), 0);
+                return { emp, serie, total };
+            });
+
+            if (modo === 'top5_desc') {
+                entries.sort((a, b) => b.total - a.total);
+                entries = entries.slice(0, 5);
+            } else if (modo === 'top5_asc') {
+                entries.sort((a, b) => a.total - b.total);
+                entries = entries.slice(0, 5);
+            }
+
+            return entries.map((item, idx) => ({
+                label: item.emp,
+                data: item.serie,
+                borderColor: colores[idx % colores.length],
+                tension: 0.2,
+                fill: false,
+                pointRadius: 4
+            }));
+        }
+
+        const chartG3 = new Chart(document.getElementById('chartG3'), {
+            type: 'line',
+            data: { labels: semanasLabels, datasets: construirDatasets(mapG3, 'top5_desc') },
+            options: configEjes('Últimas 6 Semanas', 'Cantidad de Operaciones', true)
+        });
+
+        const chartG4 = new Chart(document.getElementById('chartG4'), {
+            type: 'line',
+            data: { labels: semanasLabels, datasets: construirDatasets(mapG4, 'top5_desc') },
+            options: configEjes('Últimas 6 Semanas', 'Cantidad de Operaciones', true)
+        });
+
+        document.getElementById('filtroG3').addEventListener('change', function () {
+            chartG3.data.datasets = construirDatasets(mapG3, this.value);
+            chartG3.update();
+        });
+
+        document.getElementById('filtroG4').addEventListener('change', function () {
+            chartG4.data.datasets = construirDatasets(mapG4, this.value);
+            chartG4.update();
+        });
 
 
         // --- G5 ---

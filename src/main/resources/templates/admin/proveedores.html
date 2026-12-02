@@ -50,11 +50,21 @@
             <!-- TABLA PROVEEDORES -->
             <div class="card border-0 shadow-sm">
 
-                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3 flex-wrap gap-2">
                 <span class="fw-semibold">
                     <i class="bi bi-truck me-2"></i>Lista de Proveedores
                 </span>
-
+                    <div class="d-flex gap-2 flex-wrap">
+                        <input type="text" id="filtroProvNombre"
+                               class="form-control form-control-sm"
+                               style="min-width: 200px;"
+                               placeholder="Buscar por nombre...">
+                        <select id="filtroProvEstado" class="form-select form-select-sm w-auto">
+                            <option value="">Todos los estados</option>
+                            <option value="true">Activos</option>
+                            <option value="false">Inactivos</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="card-body p-0">
@@ -76,7 +86,9 @@
                             </thead>
 
                             <tbody>
-                            <tr th:each="prov : ${listaProveedores}">
+                            <tr th:each="prov : ${listaProveedores}"
+                                th:data-nombre="${prov.nombre}"
+                                th:data-activo="${prov.activo}">
 
                                 <!-- Nombre + RUC -->
                                 <td class="text-start ps-3">
@@ -285,6 +297,18 @@
                 }
             });
         }
+
+        function filtrarProveedores() {
+            const nombre = (document.getElementById('filtroProvNombre').value || '').toLowerCase().trim();
+            const estado = document.getElementById('filtroProvEstado').value;
+            document.querySelectorAll('#tablaProveedores tbody tr[data-activo]').forEach(tr => {
+                const matchNombre = !nombre || (tr.getAttribute('data-nombre') || '').toLowerCase().includes(nombre);
+                const matchEstado = !estado || tr.getAttribute('data-activo') === estado;
+                tr.style.display = (matchNombre && matchEstado) ? '' : 'none';
+            });
+        }
+        document.getElementById('filtroProvNombre').addEventListener('input', filtrarProveedores);
+        document.getElementById('filtroProvEstado').addEventListener('change', filtrarProveedores);
 
     });
 </script>
