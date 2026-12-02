@@ -5,8 +5,7 @@
     const input = document.getElementById("gzInput");
     const sendBtn = document.getElementById("gzSend");
     const fileInput = document.getElementById("gzPdf");
-    const attachRow = document.getElementById("gzAttachRow");
-    const attachedFileName = document.getElementById("attachedFileName");
+    const attachContainer = document.getElementById("gzAttachContainer");
     const micBtn = document.getElementById("gzMic");
     const sidebar = document.getElementById("gzSidebar");
     const overlay = document.getElementById("gzOverlay");
@@ -15,16 +14,24 @@
     const mainToggle = document.getElementById("gzMainToggle");
     const typewriterEl = document.getElementById("typewriterText");
     const cursorEl = document.getElementById("typewriterCursor");
+    const historyList = document.getElementById("gzHistoryList");
 
-    let adjunto = null;
+    let selectedFiles = [];
     let hablando = false;
     let reconocimiento = null;
     let typewriterTimeout;
+    let currentConversation = [];
+    let currentConversationId = null;
 
     const phrasePrefix = "Hola, me llamo ";
     const phraseHighlight = "Godzila";
     const phraseSuffix = " 🦖";
     const highlightClass = "bg-gradient-to-r from-emerald-600 via-teal-500 to-lime-600 bg-clip-text text-transparent";
+
+    // Configurar worker de PDF.js si está cargado
+    if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     function icono(nombre) {
         const icons = {
@@ -32,13 +39,14 @@
             speak: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
             stop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
             godzila: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18c2-6 5-10 8-11 1 3 2 5 4 6-3 1-5 3-6 7H4z" fill="#059669"/><path d="M13 7c1.5-2 3-3 5-3 .2 2-.2 4-1.5 5.5C15 10 14 9 13 7z" fill="#84cc16"/></svg>',
-            user: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>'
+            user: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>',
+            file: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>'
         };
         return icons[nombre] || "";
     }
 
     function actualizarEnvio() {
-        sendBtn.disabled = !input.value.trim() && !adjunto;
+        sendBtn.disabled = !input.value.trim() && selectedFiles.length === 0;
     }
 
     function autoResize(textarea) {
@@ -55,34 +63,222 @@
         sendBtn.disabled = false;
     }
 
-    function mostrarAdjunto() {
-        if (!adjunto) {
-            attachRow.classList.add("hidden");
-            attachRow.classList.remove("flex");
+    /* ═══════════════════════════════════════════════════
+       GESTIÓN DE MÚLTIPLES ARCHIVOS (PDF, TXT, MD, etc.)
+       ═══════════════════════════════════════════════════ */
+    function renderAttachedFiles() {
+        if (!attachContainer) return;
+        attachContainer.innerHTML = "";
+
+        if (selectedFiles.length === 0) {
+            attachContainer.classList.add("hidden");
+            attachContainer.classList.remove("flex");
+            actualizarEnvio();
             return;
         }
-        attachedFileName.textContent = adjunto.name;
-        attachRow.classList.remove("hidden");
-        attachRow.classList.add("flex");
+
+        attachContainer.classList.remove("hidden");
+        attachContainer.classList.add("flex");
+
+        selectedFiles.forEach((file, index) => {
+            const pill = document.createElement("div");
+            pill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-emerald-300 rounded-lg shadow-sm text-xs text-emerald-950 font-medium";
+
+            const ext = file.name.split(".").pop().toUpperCase();
+            const sizeKb = (file.size / 1024).toFixed(0);
+
+            pill.innerHTML = `
+                ${icono("file")}
+                <span class="max-w-[140px] truncate" title="${file.name}">${file.name}</span>
+                <span class="text-[10px] text-emerald-600 bg-emerald-50 px-1 rounded">${ext} · ${sizeKb}KB</span>
+                <button type="button" class="text-slate-400 hover:text-rose-600 font-bold ml-1 transition-colors" data-idx="${index}" title="Quitar archivo">×</button>
+            `;
+
+            pill.querySelector("button").addEventListener("click", function () {
+                const idx = parseInt(this.getAttribute("data-idx"), 10);
+                selectedFiles.splice(idx, 1);
+                renderAttachedFiles();
+            });
+
+            attachContainer.appendChild(pill);
+        });
+
+        actualizarEnvio();
     }
 
     function handleFileSelect(evento) {
-        const archivo = evento.target.files && evento.target.files[0];
-        if (!archivo) {
+        const files = Array.from(evento.target.files || []);
+        if (files.length === 0) return;
+
+        files.forEach(f => {
+            if (!selectedFiles.some(existing => existing.name === f.name && existing.size === f.size)) {
+                selectedFiles.push(f);
+            }
+        });
+
+        fileInput.value = "";
+        renderAttachedFiles();
+    }
+
+    async function extractTextFromFile(file) {
+        const fileName = file.name.toLowerCase();
+
+        // 1. Si es PDF, usar PDF.js
+        if (fileName.endsWith(".pdf") && window.pdfjsLib) {
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = "";
+
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+                    const pageStrings = textContent.items.map(item => item.str).join(" ");
+                    fullText += `\n[Página ${pageNum}]\n` + pageStrings;
+                }
+
+                return fullText.trim();
+            } catch (err) {
+                console.warn("Fallo lectura con PDF.js, intentando como texto plano:", err);
+            }
+        }
+
+        // 2. Para TXT, MD, CSV, JSON o fallback
+        return await file.text();
+    }
+
+    /* ═══════════════════════════════════════════════════
+       INVOCACIÓN AL BACKEND RAG (SPRING BOOT + SUPABASE)
+       ═══════════════════════════════════════════════════ */
+    async function callRagEndpoint(slug, payload) {
+        const response = await fetch(`/usuario/rag/${slug}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            const errJson = await response.json().catch(() => ({}));
+            const detail = errJson.detail ? ` (${errJson.detail})` : "";
+            const msg = (errJson.error || errJson.message || `Error HTTP ${response.status}: ${response.statusText}`) + detail;
+            throw new Error(msg);
+        }
+
+        return await response.json();
+    }
+
+    /* ═══════════════════════════════════════════════════
+       HISTORIAL DINÁMICO EN LOCALSTORAGE (SIN MOCK DATA)
+       ═══════════════════════════════════════════════════ */
+    function loadHistory() {
+        try {
+            return JSON.parse(localStorage.getItem("gz_conversations") || "[]");
+        } catch {
+            return [];
+        }
+    }
+
+    function saveHistory(history) {
+        try {
+            localStorage.setItem("gz_conversations", JSON.stringify(history));
+        } catch (e) {
+            console.error("No se pudo guardar el historial:", e);
+        }
+    }
+
+    function renderHistoryUI() {
+        if (!historyList) return;
+        const history = loadHistory();
+        historyList.innerHTML = "";
+
+        if (history.length === 0) {
+            historyList.innerHTML = `
+                <div class="text-center py-8 text-slate-400 text-xs font-medium" id="gzEmptyHistory">
+                    <svg class="mx-auto mb-2 text-slate-300" fill="none" height="24" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="24">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    Sin conversaciones aún
+                </div>
+            `;
             return;
         }
-        adjunto = archivo;
-        mostrarAdjunto();
-        actualizarEnvio();
+
+        history.forEach((conv, idx) => {
+            const btn = document.createElement("div");
+            btn.className = "group flex items-center justify-between px-3 py-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-emerald-300 text-slate-700 hover:text-emerald-950 font-medium text-xs shadow-sm transition-all cursor-pointer";
+            
+            const titleSpan = document.createElement("span");
+            titleSpan.className = "truncate flex-1 font-semibold";
+            titleSpan.textContent = conv.title || `Conversación ${idx + 1}`;
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "text-slate-300 hover:text-rose-500 p-1 opacity-0 group-hover:opacity-100 transition-opacity";
+            deleteBtn.title = "Eliminar conversación";
+            deleteBtn.innerHTML = "×";
+            deleteBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                const updated = loadHistory().filter(c => c.id !== conv.id);
+                saveHistory(updated);
+                renderHistoryUI();
+            });
+
+            btn.appendChild(titleSpan);
+            btn.appendChild(deleteBtn);
+
+            btn.addEventListener("click", function () {
+                cargarConversacion(conv);
+                cerrarSidebarMovil();
+            });
+
+            historyList.appendChild(btn);
+        });
     }
 
-    function removeAttachment() {
-        adjunto = null;
-        fileInput.value = "";
-        mostrarAdjunto();
-        actualizarEnvio();
+    function guardarConversacionActual() {
+        if (currentConversation.length === 0) return;
+        const history = loadHistory();
+        const primeraPregunta = currentConversation.find(m => m.rol === "user")?.texto || "Consulta";
+        const title = primeraPregunta.slice(0, 36) + (primeraPregunta.length > 36 ? "..." : "");
+
+        const convIndex = history.findIndex(c => c.id === currentConversationId);
+        if (convIndex >= 0) {
+            history[convIndex].messages = currentConversation;
+            history[convIndex].updatedAt = new Date().toISOString();
+        } else {
+            currentConversationId = "conv-" + Date.now();
+            history.unshift({
+                id: currentConversationId,
+                title: title,
+                createdAt: new Date().toISOString(),
+                messages: currentConversation
+            });
+        }
+
+        saveHistory(history.slice(0, 20));
+        renderHistoryUI();
     }
 
+    function cargarConversacion(conv) {
+        chat.querySelectorAll(".gz-msg").forEach(n => n.remove());
+        chat.classList.add("chatting");
+        if (welcome) welcome.style.display = "none";
+
+        currentConversationId = conv.id;
+        currentConversation = conv.messages || [];
+
+        currentConversation.forEach(m => {
+            crearMensaje(m.rol, m.texto, m.fecha, false);
+        });
+
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       INTERFAZ, SIDEBAR Y ANIMACIONES
+       ═══════════════════════════════════════════════════ */
     function toggleSidebar() {
         if (!sidebar) return;
         const abierto = sidebar.classList.contains("open");
@@ -107,39 +303,36 @@
 
     function runTypewriter() {
         clearTimeout(typewriterTimeout);
-        if (!typewriterEl || !cursorEl) {
-            return;
-        }
+        if (!typewriterEl || !cursorEl) return;
         typewriterEl.innerHTML = "";
         cursorEl.classList.remove("finished");
 
-        // Use Array.from so multi-byte emoji are treated as single characters
-        var prefixChars = Array.from(phrasePrefix);
-        var highlightChars = Array.from(phraseHighlight);
-        var suffixChars = Array.from(phraseSuffix);
-        var allChars = prefixChars.concat(highlightChars, suffixChars);
-        var prefixLen = prefixChars.length;
-        var highlightEnd = prefixLen + highlightChars.length;
-        var totalLen = allChars.length;
-        var charIndex = 0;
+        const prefixChars = Array.from(phrasePrefix);
+        const highlightChars = Array.from(phraseHighlight);
+        const suffixChars = Array.from(phraseSuffix);
+        const allChars = prefixChars.concat(highlightChars, suffixChars);
+        const prefixLen = prefixChars.length;
+        const highlightEnd = prefixLen + highlightChars.length;
+        const totalLen = allChars.length;
+        let charIndex = 0;
 
         function step() {
             if (charIndex <= totalLen) {
-                var visibleChars = allChars.slice(0, charIndex);
+                const visibleChars = allChars.slice(0, charIndex);
                 if (charIndex <= prefixLen) {
                     typewriterEl.textContent = visibleChars.join("");
                 } else if (charIndex <= highlightEnd) {
-                    var pre = allChars.slice(0, prefixLen).join("");
-                    var hl = allChars.slice(prefixLen, charIndex).join("");
+                    const pre = allChars.slice(0, prefixLen).join("");
+                    const hl = allChars.slice(prefixLen, charIndex).join("");
                     typewriterEl.innerHTML = pre + '<span class="' + highlightClass + '">' + hl + "</span>";
                 } else {
-                    var pre = allChars.slice(0, prefixLen).join("");
-                    var hl = highlightChars.join("");
-                    var suf = allChars.slice(highlightEnd, charIndex).join("");
+                    const pre = allChars.slice(0, prefixLen).join("");
+                    const hl = highlightChars.join("");
+                    const suf = allChars.slice(highlightEnd, charIndex).join("");
                     typewriterEl.innerHTML = pre + '<span class="' + highlightClass + '">' + hl + "</span>" + suf;
                 }
                 charIndex += 1;
-                var delay = charIndex > prefixLen && charIndex <= highlightEnd ? 65 : 45;
+                const delay = charIndex > prefixLen && charIndex <= highlightEnd ? 65 : 45;
                 typewriterTimeout = setTimeout(step, delay);
             } else {
                 typewriterEl.innerHTML = phrasePrefix + '<span class="' + highlightClass + '">' + phraseHighlight + "</span>" + phraseSuffix;
@@ -151,7 +344,7 @@
         step();
     }
 
-    function crearMensaje(rol, texto) {
+    function crearMensaje(rol, texto, fechaString, guardar = true) {
         const wrap = document.createElement("article");
         wrap.className = "gz-msg" + (rol === "user" ? " user" : "");
 
@@ -172,7 +365,8 @@
         const timeSpan = document.createElement("span");
         timeSpan.className = "text-[10px] text-slate-400 font-medium";
         const now = new Date();
-        timeSpan.textContent = now.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) + " " + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+        const fechaHora = fechaString || (now.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) + " " + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }));
+        timeSpan.textContent = fechaHora;
 
         whoRow.appendChild(who);
         whoRow.appendChild(timeSpan);
@@ -211,9 +405,7 @@
             speakBtn.title = "Leer en voz alta";
             speakBtn.innerHTML = icono("speak");
             speakBtn.addEventListener("click", function () {
-                if (!window.speechSynthesis) {
-                    return;
-                }
+                if (!window.speechSynthesis) return;
                 if (hablando) {
                     window.speechSynthesis.cancel();
                     hablando = false;
@@ -242,36 +434,128 @@
 
         chat.appendChild(wrap);
         chat.scrollTop = chat.scrollHeight;
+
+        if (guardar) {
+            currentConversation.push({ rol, texto, fecha: fechaHora });
+            guardarConversacionActual();
+        }
     }
 
-    function enviar() {
+    /* ═══════════════════════════════════════════════════
+       ENVÍO DE PREGUNTAS E INGESTA DE MÚLTIPLES ARCHIVOS
+       ═══════════════════════════════════════════════════ */
+    async function enviar() {
         const pregunta = input.value.trim();
-        if (!pregunta && !adjunto) {
-            return;
-        }
+        const archivos = [...selectedFiles];
 
-        if (welcome) {
-            welcome.style.display = "none";
-        }
+        if (!pregunta && archivos.length === 0) return;
+
+        if (welcome) welcome.style.display = "none";
         chat.classList.add("chatting");
 
-        let contenido = pregunta;
-        if (adjunto) {
-            contenido = (pregunta ? pregunta + "\n\n" : "") + "Archivo adjunto: " + adjunto.name;
-        }
-
-        crearMensaje("user", contenido);
-        crearMensaje(
-            "assistant",
-            "Recibí tu consulta. Cuando conectes Infoge y RAG, Godzila responderá con datos reales del inventario, movimientos y métricas de la librería."
-        );
-
-        removeAttachment();
+        // Limpiar input y adjuntos de inmediato
+        selectedFiles = [];
+        renderAttachedFiles();
         input.value = "";
         autoResize(input);
+
+        // 1. Si hay archivos adjuntos, procesar e ingerir cada uno en InsForge
+        if (archivos.length > 0) {
+            for (const file of archivos) {
+                const indicadorId = "gz-ingest-" + Math.random().toString(36).slice(2);
+                const loadingWrap = document.createElement("article");
+                loadingWrap.className = "gz-msg";
+                loadingWrap.id = indicadorId;
+                loadingWrap.innerHTML = `
+                    <div class="gz-avatar">${icono("godzila")}</div>
+                    <div class="gz-bubble flex items-center gap-2 text-slate-600 text-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span>Extrayendo e indexando con Gemini <code>${file.name}</code>...</span>
+                    </div>
+                `;
+                chat.appendChild(loadingWrap);
+                chat.scrollTop = chat.scrollHeight;
+
+                try {
+                    const extractedText = await extractTextFromFile(file);
+
+                    if (!extractedText || extractedText.trim().length < 10) {
+                        throw new Error("No se pudo extraer texto legible del archivo.");
+                    }
+
+                    const data = await callRagEndpoint("ingest", {
+                        source: file.name,
+                        text: extractedText
+                    });
+
+                    const indEl = document.getElementById(indicadorId);
+                    if (indEl) indEl.remove();
+
+                    crearMensaje(
+                        "assistant",
+                        `✔ Archivo indexado con éxito: «${file.name}»\nSe generaron ${data.chunks_count || 1} fragmentos y embeddings en la base de datos de Supabase. Ahora puedes consultarme sobre su contenido.`
+                    );
+                } catch (err) {
+                    const indEl = document.getElementById(indicadorId);
+                    if (indEl) indEl.remove();
+                    crearMensaje(
+                        "assistant",
+                        `⚠️ No se pudo indexar «${file.name}»: ${err.message || err}`
+                    );
+                }
+            }
+        }
+
+        // 2. Si además se escribió una pregunta, consultar con RAG al endpoint 'ask'
+        if (pregunta) {
+            crearMensaje("user", pregunta);
+
+            const indicadorId = "gz-loading-" + Date.now();
+            const loadingWrap = document.createElement("article");
+            loadingWrap.className = "gz-msg";
+            loadingWrap.id = indicadorId;
+            loadingWrap.innerHTML = `
+                <div class="gz-avatar">${icono("godzila")}</div>
+                <div class="gz-bubble flex items-center gap-2 text-slate-500 text-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span>Godzila está consultando el catálogo y documentos...</span>
+                </div>
+            `;
+            chat.appendChild(loadingWrap);
+            chat.scrollTop = chat.scrollHeight;
+
+            try {
+                const data = await callRagEndpoint("ask", {
+                    question: pregunta
+                });
+
+                const indEl = document.getElementById(indicadorId);
+                if (indEl) indEl.remove();
+
+                let respuestaFinal = data.answer || "No obtuve una respuesta válida.";
+
+                if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
+                    respuestaFinal += "\n\n📚 Fuentes consultadas:\n" + data.sources.map(s => `• ${s}`).join("\n");
+                }
+
+                crearMensaje("assistant", respuestaFinal);
+            } catch (error) {
+                const indEl = document.getElementById(indicadorId);
+                if (indEl) indEl.remove();
+
+                crearMensaje(
+                    "assistant",
+                    `⚠️ Hubo un inconveniente al consultar a Godzila AI: ${error.message || error}`
+                );
+            }
+        }
+
         chat.scrollTop = chat.scrollHeight;
     }
 
+    /* ═══════════════════════════════════════════════════
+       RECONOCIMIENTO DE VOZ Y EVENTOS
+       ═══════════════════════════════════════════════════ */
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
         reconocimiento = new SpeechRecognition();
@@ -320,7 +604,6 @@
     });
 
     fileInput.addEventListener("change", handleFileSelect);
-    document.getElementById("gzRemoveFile").addEventListener("click", removeAttachment);
 
     document.querySelectorAll(".gz-chip").forEach(function (chip) {
         chip.addEventListener("click", function () {
@@ -329,27 +612,20 @@
     });
 
     micBtn.addEventListener("click", toggleMic);
-    if (collapseBtn) {
-        collapseBtn.addEventListener("click", toggleSidebar);
-    }
-    if (mainToggle) {
-        mainToggle.addEventListener("click", toggleSidebar);
-    }
-    if (overlay) {
-        overlay.addEventListener("click", cerrarSidebarMovil);
-    }
+    if (collapseBtn) collapseBtn.addEventListener("click", toggleSidebar);
+    if (mainToggle) mainToggle.addEventListener("click", toggleSidebar);
+    if (overlay) overlay.addEventListener("click", cerrarSidebarMovil);
 
     if (newChatBtn) {
         newChatBtn.addEventListener("click", function () {
-            chat.querySelectorAll(".gz-msg").forEach(function (nodo) {
-                nodo.remove();
-            });
+            chat.querySelectorAll(".gz-msg").forEach(nodo => nodo.remove());
             chat.classList.remove("chatting");
-            if (welcome) {
-                welcome.style.display = "";
-            }
-            removeAttachment();
+            if (welcome) welcome.style.display = "";
+            selectedFiles = [];
+            renderAttachedFiles();
             input.value = "";
+            currentConversation = [];
+            currentConversationId = null;
             autoResize(input);
             cerrarSidebarMovil();
             replayAnimaciones();
@@ -362,11 +638,8 @@
     window.fillPrompt = fillPrompt;
     window.toggleSidebar = toggleSidebar;
     window.restartAnimation = replayAnimaciones;
-    window.handleFileSelect = handleFileSelect;
-    window.removeAttachment = removeAttachment;
-    window.toggleMic = toggleMic;
-    window.autoResize = autoResize;
 
     runTypewriter();
     autoResize(input);
+    renderHistoryUI();
 })();

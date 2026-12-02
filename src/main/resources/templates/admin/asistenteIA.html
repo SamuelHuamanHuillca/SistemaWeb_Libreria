@@ -17,6 +17,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/godzila.css}">
+
+    <!-- PDF.js para lectura e indexación directa de documentos PDF en cliente -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 
 <body class="bg-light antialiased min-h-screen">
@@ -44,7 +47,7 @@
                             <div class="flex items-center gap-2.5">
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100"></span>
                                 <h2 class="font-semibold text-sm text-slate-900 tracking-tight">Godzila AI</h2>
-                                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium hidden sm:inline-block">V 1.0 BETA</span>
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium hidden sm:inline-block border border-emerald-200/60">RAG Activo</span>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
@@ -82,43 +85,36 @@
                             </div>
 
                             <div class="relative flex items-center justify-center my-2">
-
                                 <div class="anim-shockwave absolute w-64 h-64 rounded-full border-4 border-emerald-400/60 pointer-events-none"></div>
-
-                                <div
-                                        class="anim-shockwave absolute w-80 h-80 rounded-full border-2 border-teal-300/40 pointer-events-none"
-                                        style="animation-delay: 1.35s;">
-                                </div>
+                                <div class="anim-shockwave absolute w-80 h-80 rounded-full border-2 border-teal-300/40 pointer-events-none" style="animation-delay: 1.35s;"></div>
 
                                 <div class="anim-godzilla-wrap relative w-56 h-56 md:w-64 md:h-64 rounded-3xl overflow-hidden p-1.5 bg-gradient-to-br from-emerald-400 via-teal-500 to-lime-400 shadow-2xl transition-transform hover:scale-105 duration-300">
-
                                     <div class="w-full h-full rounded-[22px] overflow-hidden bg-slate-950 relative">
-
-                                        <!-- IMAGEN -->
+                                        <!-- IMAGEN OFICIAL GODZILA -->
                                         <img
-                                                th:src="@{/Img/Godzila.jpg}"
-                                                height="512" width="512"
-                                                alt="Godzilla RAG"
-                                                class="w-full h-full object-cover"
+                                            th:src="@{/Img/Godzila.jpg}"
+                                            height="512" width="512"
+                                            alt="Godzilla RAG"
+                                            class="w-full h-full object-cover"
                                         />
-
                                         <!-- ETIQUETA -->
                                         <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-emerald-500/90 backdrop-blur-md text-white font-extrabold text-[11px] tracking-wider uppercase shadow-md">
                                             RAG POWER
                                         </div>
-
                                     </div>
                                 </div>
                             </div>
 
                             <div class="anim-msg-box mt-7 max-w-xl bg-white/90 backdrop-blur-sm border border-emerald-100 rounded-2xl px-5 py-3 shadow-lg shadow-emerald-950/5 relative">
-                                <div class="absolute -top-3 left-1/2 -translate-x-1/2  bg-gradient-to-r from-zinc-800 to-black text-white text-[10px] font-extrabold uppercase px-3 py-0.5 rounded-full tracking-widest"> ¡Estoy listo para ayudarte!</div>
-                                    <span class="font-semibold text-emerald-800">Explora tu inventario</span>,
-                                    <span class="font-semibold text-teal-800">consulta datos</span>
-                                    y encuentra
-                                    <span class="font-semibold text-emerald-700">respuestas al instante</span>.
+                                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-zinc-800 to-black text-white text-[10px] font-extrabold uppercase px-3 py-0.5 rounded-full tracking-widest">
+                                    ¡Estoy listo para ayudarte!
+                                </div>
+                                <span class="font-semibold text-emerald-800">Explora tu catálogo</span>,
+                                <span class="font-semibold text-teal-800">consulta políticas</span>
+                                y encuentra
+                                <span class="font-semibold text-emerald-700">respuestas al instante</span>.
                                 <p class="text-xs text-slate-500 mt-2 font-medium">
-                                    Pregúntame en lenguaje natural o adjunta un documento PDF para análisis.
+                                    Pregúntame en lenguaje natural o adjunta uno o varios documentos (PDF, TXT, MD) para indexarlos con IA.
                                 </p>
                             </div>
                         </div>
@@ -127,25 +123,22 @@
                     <!-- INPUT AREA -->
                     <div class="w-full max-w-3xl mx-auto px-4 pb-6 pt-2 z-20 shrink-0">
                         <div class="anim-chips flex items-center justify-center gap-2 overflow-x-auto pb-3 pt-1">
-                            <button class="gz-chip shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200/80 hover:border-emerald-300 transition-all shadow-sm active:scale-95" data-q="¿Qué libros tienen stock bajo?" type="button">Stock bajo</button>
-                            <button class="gz-chip shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-700 border border-slate-200/80 hover:border-teal-300 transition-all shadow-sm active:scale-95" data-q="Muéstrame los últimos movimientos de inventario" type="button">Últimos movimientos</button>
-                            <button class="gz-chip shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200/80 hover:border-emerald-300 transition-all shadow-sm active:scale-95" data-q="¿Cuál es el inventario actual por categoría?" type="button">Inventario por categoría</button>
-                            <button class="gz-chip shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-lime-50 text-slate-700 hover:text-lime-800 border border-slate-200/80 hover:border-lime-300 transition-all shadow-sm active:scale-95" data-q="Resume las métricas de entradas y salidas de este mes" type="button">Métricas</button>
+                            <button class="gz-chip shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200/80 hover:border-emerald-300 transition-all shadow-sm active:scale-95" data-q="¿Cuáles son las políticas de devolución de libros?" type="button">Políticas de devolución</button>
+                            <button class="gz-chip shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-700 border border-slate-200/80 hover:border-teal-300 transition-all shadow-sm active:scale-95" data-q="¿Qué beneficios o descuentos tienen los estudiantes?" type="button">Descuentos a estudiantes</button>
+                            <button class="gz-chip shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200/80 hover:border-emerald-300 transition-all shadow-sm active:scale-95" data-q="¿Cuál es el horario de atención y tiempo de entrega de envíos?" type="button">Horarios y envíos</button>
+                            <button class="gz-chip shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-lime-50 text-slate-700 hover:text-lime-800 border border-slate-200/80 hover:border-lime-300 transition-all shadow-sm active:scale-95" data-q="¿Qué tipo de libros y catálogo tiene la librería?" type="button">Catálogo disponible</button>
                         </div>
 
                         <form class="relative bg-white border-2 border-slate-200 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/15 rounded-2xl shadow-lg shadow-slate-200/60 p-2.5 transition-all" id="gzForm" autocomplete="off">
-                            <div class="hidden items-center gap-2 px-2 py-1 mb-2 bg-emerald-50 rounded-lg text-xs text-emerald-800 font-medium" id="gzAttachRow">
-                                <svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                    <polyline points="14 2 14 8 20 8"></polyline>
-                                </svg>
-                                <span id="attachedFileName">archivo.pdf</span>
-                                <button class="ml-auto text-emerald-700 hover:text-emerald-950 font-bold" id="gzRemoveFile" type="button">×</button>
+                            <!-- Contenedor dinámico de múltiples archivos adjuntos -->
+                            <div class="hidden flex-wrap gap-2 px-2 py-1.5 mb-2 bg-emerald-50/80 rounded-xl text-xs text-emerald-900 border border-emerald-200/60 max-h-28 overflow-y-auto" id="gzAttachContainer">
+                                <!-- Se agregan dinámicamente las pastillas de cada archivo -->
                             </div>
+
                             <div class="flex items-end gap-2">
                                 <div class="flex items-center gap-1 pb-1 text-slate-500">
-                                    <label class="p-2 rounded-xl hover:bg-slate-100 hover:text-emerald-600 cursor-pointer transition-colors" title="Subir PDF para análisis">
-                                        <input accept="application/pdf,.pdf" class="hidden" id="gzPdf" type="file">
+                                    <label class="p-2 rounded-xl hover:bg-slate-100 hover:text-emerald-600 cursor-pointer transition-colors relative" title="Adjuntar archivos para indexar embeddings (PDF, TXT, MD, CSV)">
+                                        <input accept=".pdf,.txt,.md,.csv,.json" multiple class="hidden" id="gzPdf" type="file">
                                         <svg fill="none" height="20" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20">
                                             <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
                                         </svg>
@@ -157,7 +150,7 @@
                                         </svg>
                                     </button>
                                 </div>
-                                <textarea class="flex-1 max-h-36 py-2 px-2 text-sm text-slate-800 placeholder-slate-400 bg-transparent resize-none border-0 focus:ring-0 focus:outline-none leading-relaxed" id="gzInput" placeholder="Pregúntale a Godzila sobre el inventario..." rows="1"></textarea>
+                                <textarea class="flex-1 max-h-36 py-2 px-2 text-sm text-slate-800 placeholder-slate-400 bg-transparent resize-none border-0 focus:ring-0 focus:outline-none leading-relaxed" id="gzInput" placeholder="Pregúntale a Godzila o adjunta archivos para indexar..." rows="1"></textarea>
                                 <button aria-label="Enviar" class="p-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-emerald-600/30 hover:scale-105 active:scale-95 transition-all shrink-0" disabled id="gzSend" type="submit">
                                     <svg fill="none" height="18" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="18">
                                         <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
@@ -166,7 +159,7 @@
                             </div>
                         </form>
                         <p class="text-center text-[11px] text-slate-400 mt-2 font-medium">
-                            Godzila puede equivocarse. Verifica stock y movimientos en el sistema oficial de la librería.
+                            Godzila AI utiliza RAG basado en los documentos indexados de la librería.
                         </p>
                     </div>
                 </div>
@@ -194,34 +187,16 @@
 
                         <div class="flex flex-col gap-2">
                             <div class="flex items-center justify-between px-1">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Recientes</span>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Historial</span>
                             </div>
-                            <div class="flex flex-col gap-1">
-                                <button class="group flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white border border-slate-200/90 text-emerald-950 font-medium text-xs shadow-sm hover:border-emerald-300 transition-all text-left" type="button">
-                                    <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                        <svg fill="none" height="13" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" width="13">
-                                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                                        </svg>
-                                    </div>
-                                    <span class="truncate font-semibold text-slate-800">Consulta de stock bajo</span>
-                                    <span class="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                </button>
-                                <button class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 font-medium text-xs hover:bg-slate-100/80 hover:text-slate-900 transition-all text-left" type="button">
-                                    <div class="w-6 h-6 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 group-hover:text-emerald-600">
-                                        <svg fill="none" height="13" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="13">
-                                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                                        </svg>
-                                    </div>
-                                    <span class="truncate">Últimos movimientos</span>
-                                </button>
-                                <button class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 font-medium text-xs hover:bg-slate-100/80 hover:text-slate-900 transition-all text-left" type="button">
-                                    <div class="w-6 h-6 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 group-hover:text-emerald-600">
-                                        <svg fill="none" height="13" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="13">
-                                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                                        </svg>
-                                    </div>
-                                    <span class="truncate">Métricas de entradas</span>
-                                </button>
+                            <!-- Lista dinámica de conversaciones reales (sin datos falsos) -->
+                            <div class="flex flex-col gap-1 overflow-y-auto max-h-[50vh]" id="gzHistoryList">
+                                <div class="text-center py-8 text-slate-400 text-xs font-medium" id="gzEmptyHistory">
+                                    <svg class="mx-auto mb-2 text-slate-300" fill="none" height="24" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="24">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                    Sin conversaciones aún
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -229,7 +204,7 @@
                     <div class="pt-4 border-t border-slate-200/80 flex flex-col gap-2.5 min-w-[15.5rem]">
                         <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-100/60 text-slate-500 text-[11px]">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span class="font-medium text-slate-600">Infoge RAG · interfaz lista</span>
+                            <span class="font-medium text-slate-600">InsForge RAG · Gemini AI</span>
                         </div>
                     </div>
                 </aside>
@@ -238,6 +213,19 @@
         </main>
     </div>
 </div>
+
+<!-- InsForge SDK Oficial para llamadas a Edge Functions y RPC -->
+<script type="module">
+    import { createClient } from "https://esm.sh/@insforge/sdk@latest";
+    try {
+        window.insforgeClient = createClient({
+            baseUrl: "https://r262uvrn.us-east.insforge.app",
+            anonKey: "ik_26a03f0d59c4255bed6a32617cd2f551"
+        });
+    } catch (e) {
+        console.warn("No se pudo cargar InsForge SDK desde CDN:", e);
+    }
+</script>
 
 <script th:src="@{/js/godzila.js}"></script>
 </body>
